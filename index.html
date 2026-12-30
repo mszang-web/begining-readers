@@ -151,6 +151,11 @@
     body.palette-applied #movement-stage {
       background-image: linear-gradient(to bottom right, #f6eaed, #ffffff 55%, #e5eae2) !important;
     }
+    body.palette-applied #projector-stage {
+      background-color: var(--bg-canvas) !important;
+      color: var(--ink-dark) !important;
+      border-color: var(--accent-teal) !important;
+    }
   </style>
 </head>
 <body class="palette-applied bg-slate-50 text-slate-900 font-sans min-h-screen antialiased selection:bg-indigo-200 selection:text-indigo-950">
@@ -190,7 +195,7 @@
     </div>
 
     <!-- Primary Tabs -->
-    <nav aria-label="Tutoring Modules" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+    <nav aria-label="Tutoring Modules" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
       <button data-tab="elkonin" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition bg-indigo-600 text-white shadow-sm">
         Elkonin Boxes
       </button>
@@ -208,6 +213,9 @@
       </button>
       <button data-tab="projector" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
         Projector Games
+      </button>
+      <button data-tab="decodables" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
+        Decodables
       </button>
     </nav>
   </header>
@@ -597,7 +605,7 @@
         </div>
 
         <!-- Static Projector Stage -->
-        <div id="projector-stage" class="rounded-3xl border-4 border-slate-900 bg-slate-950 text-white p-6 sm:p-10 min-h-[340px] flex flex-col justify-center space-y-6"></div>
+        <div id="projector-stage" class="rounded-3xl border-4 border-[var(--accent-teal)] bg-[var(--bg-canvas)] text-[var(--ink-dark)] p-6 sm:p-10 min-h-[340px] flex flex-col justify-center space-y-6"></div>
 
         <!-- Bottom Refresh Control for Non-Interactive Projector Viewing -->
         <div class="flex items-center justify-center pt-1">
@@ -605,6 +613,36 @@
             Refresh Prompt
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: DECODABLES (UFLI FOUNDATIONS LESSONS 8-17) -->
+    <section id="tab-decodables" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Lightweight Text Reader • No PDF Embedding
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Decodables (Lessons 8–17)</h2>
+            <p class="text-sm text-slate-600">
+              Select a lesson to read aloud, highlight target sounds, or send a word straight to Elkonin Boxes.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+              <input id="decodable-highlight-toggle" type="checkbox" checked class="rounded accent-indigo-600" />
+              <span>Highlight Target Skill</span>
+            </label>
+            <button id="btn-decodable-read" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+              Read Story Aloud
+            </button>
+          </div>
+        </div>
+
+        <div id="decodable-lesson-pills" class="flex flex-wrap gap-1.5"></div>
+
+        <div id="decodable-reader-card" class="rounded-3xl border-2 border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-5"></div>
       </div>
     </section>
   </main>
@@ -901,6 +939,42 @@
       { mode: 'onset-rime', move: 'Frog-leap', parts: ['st', 'op'], word: 'stop' },
     ];
 
+    const MULTISYLLABLE_WORDS = [
+      // 2-syllable words (150+)
+      'about','above','actor','after','again','agent','agree','ahead','alarm','album','alert','alike','alive','allow','alone','along','alter','among','angel','anger','angle','angry','ankle','apart','apple','apply','arena','argue','arise','armor','army','arrow','aside','atlas','attic','audio','audit','avoid','awake','award','aware','awful',
+      'bacon','badge','baker','basic','basin','basis','batch','beach','beads','beaker','beams','beans','bears','beast','began','begin','begun','being','belly','below','bench','berry','birth','black','blade','blame','blank','blast','blaze','bleed','blend','bless','blind','blink','block','blood','bloom','blown','board','boast','boats','bobby','bonus','booby','books','boost','booth','boots','bored','borne','bosom','bossy','bound','bowel','boxer','brace','brain','brake','brand','brass','brave','bread','break','breed','brick','bride','brief','bring','brink','brisk','broad','broke','brook','broom','brown','brush','buddy','build','built','bunch','bunny','burst','buyer',
+      'cabin','cable','camel','candy','canon','cargo','carry','carve','catch','cause','cedar','chain','chair','chalk','champ','chant','chaos','charm','chart','chase','cheap','cheat','check','cheek','cheer','chess','chest','chick','chief','child','chill','china','chirp','choir','choke','chord','chunk','cider','cigar','claim','clamp','clang','clank','clash','clasp','class','clean','clear','cleat','clerk','click','cliff','climb','cling','cloak','clock','clone','close','cloth','cloud','clout','clown','clubs','cluck','clump','clung','coach','coast','cobra','cocoa','codec','color','comet','comic','coral','couch','cough','could','count','court','cover','crack','craft','cramp','crane','crank','crash','crate','crawl','craze','crazy','creak','cream','creek','creep','crest','cried','crier','cries','crime','crisp','croak','crook','cross','crowd','crown','crude','cruel','crumb','crush','crust','cubic','curry','curse','curve','cycle',
+      'daily','dairy','daisy','dance','dandy','dated','datum','dealt','death','debit','debug','debut','decal','decay','decor','decoy','deity','delay','delta','delve','demon','denim','dense','depot','depth','derby','deter','detox','devil','diary','dicey','digit','diner','dirty','disco','ditch','diver','dizzy','dodge','doing','dolls','dolly','donor','doubt','dough','dowry','draft','drain','drake','drama','drank','drape','drawn','draws','dread','dream','dress','dried','drier','drift','drill','drink','drive','droll','drone','drool','droop','drops','dross','drove','drown','drugs','drums','drunk','dryer','dryly','duchy','duels','duets','dukes','dulls','dully','dummy','dumps','dumpy','dunes','dunks','duped','dupes','dusty','dwarf','dwell','dying',
+      'eager','eagle','early','earth','easel','eaten','eater','ebony','edges','edict','edits','eight','eject','elbow','elder','elect','elite','elope','elude','email','embed','ember','emcee','empty','enact','ended','ender','endow','enemy','enjoy','ennui','ensue','enter','entry','envoy','epoch','epoxy','equal','equip','erase','erect','erode','error','erupt','essay','ester','ethic','ethos','evade','event','every','evict','evoke','exact','exalt','exams','excel','exert','exile','exist','exits','expel','extol','extra','exude','exult',
+      // 3-syllable words (150+)
+      'abandon','ability','ableist','absence','academy','account','accused','achieve','acquire','address','advance','adviser','afterward','against','agency','agenda','alcohol','allergy','already','amazing','ambition','amount','ancestor','ancient','another','anxiety','anybody','anymore','apology','apparel','appeal','appear','appetite','applause','appoint','approve','aquarium','archive','argument','arrival','article','artist','asleep','aspect','assault','assert','assess','asset','assign','assist','assume','assure','athlete','attempt','attend','attitude','attract','auction','audience','average','avocado','awesome',
+      'babysit','backpack','backward','baggage','balance','balcony','ballerina','balloon','banana','bandage','bankrupt','banquet','barbecue','bargain','barrier','battery','battle','becoming','bedroom','beggar','behavior','believer','belong','benefit','beside','between','bicycle','biology','biscuit','blanket','blizzard','blossom','blueprint','boisterous','bolster','bombard','bonanza','bookstore','boomerang','bother','bottom','boulevard','boundary','bouquet','bowling','bracelet','bracket','breakfast','brilliant','broccoli','broken','brother','browser','bruise','bubble','bucket','buffalo','building','bulletin','burglar','burial','butterfly','button',
+      'cabinet','caffeine','calendar','callback','campaign','campus','canada','cancel','candidate','canister','cannibal','canopy','capacity','capital','captain','capture','cardigan','carefree','careful','carnival','carpenter','carriage','carrier','carrot','cartoon','cascade','cassette','castle','casual','catalog','category','caterpillar','cathedral','caution','celebrate','cement','cemetery','censorship','center','century','ceremony','certain','certificate','challenge','champion','channel','chapter','character','charity','charming','chatter','checkbox','checkout','cheerful','chemical','cherish','cherry','chicken','children','chimney','chocolate','choices','choral','chorus','chronic','chuckle','cinema','circle','circuit','circular','citizen','civilian','clarity','classic','classify','cleanliness','clearness','clever','climate','climax','clinic','clipping','closeness','closest','closure','clothes','clothing','clumsiness','cluster','coaster','cobbler','cockpit','coconut','codebook','coffee','coffin','cohesion','coincide','collect','college','colonel','colonial','colony','colorful','column','combination','combine','comedy','comfort','command','comment','commerce','commit','common','community','compact','company','compare','compass','compete','compile','complain','complete','complex','complicate','component','compose','compound','computer','comrade','conceal','concede','concept','concern','concert','conclude','concrete','condense','condition','conduct','conductor','conference','confess','confidence','confirm','conflict','conform','confront','confuse','congress','connect','conquer','conscience','conscious','consensus','consent','conserve','consider','consist','console','consolidate','consonant','conspiracy','constant','construct','consult','consume','contact','contain','contemplate','contend','content','contest','context','continent','continue','contract','contrast','contribute','control','controversy','convene','convenient','convention','converge','conversation','convert','convey','convict','convince','cookware','cooling','cooperate','coordinate','copier','copper','copycat','cordial','corner','corridor','corrupt','cosmetic','costume','cottage','cotton','council','counsel','countless','country','county','couple','courage','courier','courtesy','coverage','cowboy','cracker','cradle','craftsman','cranberry','crater','crayon','creator','creature','credible','credit','crevice','cricket','criminal','crimson','crisis','criteria','critical','critique','crocodile','croissant','crooked','crosswalk','crouch','crowded','crucial','cruelty','crumble','crunch','crusade','crystal','cubicle','cucumber','culprit','cultural','culture','cupboard','curiosity','curious','currency','current','curriculum','curtain','cushion','customer','customs','cylinder',
+    ];
+
+    function getSyllableJumpPrompts() {
+      const prompts = [...SYLLABLE_JUMP_PROMPTS];
+      MULTISYLLABLE_WORDS.forEach((word, idx) => {
+        const clean = word.toLowerCase();
+        let parts = [clean];
+        if (clean.length >= 7) {
+          const cut1 = Math.floor(clean.length / 3);
+          const cut2 = Math.floor((clean.length * 2) / 3);
+          parts = [clean.slice(0, cut1), clean.slice(cut1, cut2), clean.slice(cut2)];
+        } else if (clean.length >= 4) {
+          const cut = Math.ceil(clean.length / 2);
+          parts = [clean.slice(0, cut), clean.slice(cut)];
+        }
+        prompts.push({
+          mode: 'syllables',
+          move: idx % 3 === 0 ? 'Jump' : idx % 3 === 1 ? 'Hop' : 'Clap & jump',
+          parts,
+          word: clean,
+        });
+      });
+      return prompts;
+    }
+
     const SKY_WRITING_MOVES = [
       { title: 'Big Arm Sky-Write', cue: 'Use straight arm from the shoulder and say the sound as you trace.' },
       { title: 'Two-Finger Pointer Trace', cue: 'Point with two fingers and trace smoothly in the air.' },
@@ -951,54 +1025,120 @@
       ],
     };
 
-    // Scope & Sequence stages aligned to the 75 Basic Phonograms & K-1 progression
+    const UFLI_DECODABLES = [
+      {
+        lesson: 8,
+        focus: 'Short i (/ĭ/)',
+        title: 'I Sit, I Tap',
+        lines: ['I sit. I tap.', 'I sit and I tap.', 'I tap and I sit.', 'Pim and I sit.', 'Pim and I tap.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 9,
+        focus: 'n (/n/)',
+        title: 'The Pin in the Map',
+        lines: ['A map. I tap the map.', 'A tin. A pin is in the tin.', 'I tap the pin. I tap it in.', 'The pin is in the map.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 10,
+        focus: 'CVC Practice (a, i)',
+        title: 'The Pit',
+        lines: ['A pit. Min is in the pit.', 'Nat is in the pit.', 'Min and Nat fit.', 'Min and Nat sit in the pit.', 'Sap is in the pit.', 'Min and Nat sat in sap!'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 11,
+        focus: 'Nasalized a (am, an)',
+        title: 'Sam and Pam',
+        lines: ['Sam is tan. Pam is tan.', 'Pam is as tan as Sam.', 'Sam and Pam sat on the mat.', 'Sam and Pam tap the mat.', 'Sam and Pam tap and tap and tap.', 'Sam and Pam nap.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 12,
+        focus: 'Short o (/ŏ/)',
+        title: 'Tom and the Fan',
+        lines: ['Tom is a man. Tom is not a fan.', 'A fan is not a man.', 'Tom is on the mat.', 'The fan is on the mat.', 'Tom and the fan fit on the mat.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 13,
+        focus: 'd (/d/)',
+        title: 'Sid and Dad',
+        lines: ['Dad is sad. Dad did not fit in the pit.', 'Sid is not sad. Sid can fit in the pit.', 'Dad is mad. Dad did not sit in the pit.', 'Sid is not mad. Sid can sit in the pit.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 14,
+        focus: 'c (/k/)',
+        title: 'The Cat Can',
+        lines: ['Can Cam fit on the cot?', 'Cam can not fit on the cot.', 'Can the cat fit on the cot?', 'The cat can fit on the cot.', 'The cat can nap on the cot.', 'Cam can not nap on the cot.', 'Cam can nap on the mat.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 15,
+        focus: 'Short u (/ŭ/)',
+        title: 'The Pup',
+        lines: ['The pup is up! The pup is on us. It\'s fun.', 'Mom said the pup can sit on the mat in the sun.', 'The pup did not sit on the mat.', 'The pup is in the mud!'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 16,
+        focus: 'g (/g/)',
+        title: 'Gus the Dog',
+        lines: ['Gus is a dog. Gus the dog is fun.', 'Gus the dog can dig. Gus can dig in a pit.', 'Gus dug and dug and dug.', 'Gus dug in the mud!', '"Gus! Do not dig in the mud!" said Mom.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+      {
+        lesson: 17,
+        focus: 'b (/b/)',
+        title: 'A Bug on the Bus',
+        lines: ['Sib got on the bus. Bob, Gab, and Bim got on the bus.', 'A big bad bug got on the bus.', '"I can not sit on the bus," said Sib.', 'Sib got up. Bob got up. Gab got up and Bim got up.', 'But the big bad bug did not.'],
+        credit: '© 2022 University of Florida Literacy Institute',
+      },
+    ];
+
     const SCOPE_SEQUENCE = [
       {
         id: 'step-1-cvc',
-        label: 'Step 1: Short Vowels & Core Consonants (CVC)',
-        description: 'Single-letter consonants & vowels for CVC segmenting, blending, and sound matching.',
-        patterns: { cvc: true, digraphs: false, blends: false, soft_c: false, soft_g: false, silent_e: false, vowel_teams: false, cvc_advanced_rules: true },
-        elkoninTypes: { blends_digraphs: false, floss: false, silent_e: false, r_controlled: false, glued_welded: false, syllabication: false },
-        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','r','s','t','v','w','x','y','z','a','e','i','o','u'],
+        label: 'Stage 1: CVC & Short Vowels',
+        description: 'Core consonants and short vowels for CVC blending, segmenting, and UFLI decodables.',
+        patterns: { cvc: true, cvc_advanced_rules: true },
+        phonogramGlyphs: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'],
       },
       {
         id: 'step-2-digraphs',
-        label: 'Step 2: Digraphs & FLOSS (sh, ch, th, wh, ck)',
-        description: 'Adds consonant digraphs and doubled final consonants (ff, ll, ss, zz).',
-        patterns: { cvc: true, digraphs: true, blends: false, soft_c: false, soft_g: false, silent_e: false, vowel_teams: false, cvc_advanced_rules: true },
-        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: false, r_controlled: false, glued_welded: false, syllabication: false },
-        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','th','ch','ck','wh','ng','nk'],
+        label: 'Stage 2: Digraphs',
+        description: 'Adds sh, ch, th, wh, ph, ck, qu, ng, nk.',
+        patterns: { cvc: true, digraphs: true, cvc_advanced_rules: true },
+        phonogramGlyphs: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'qu', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'sh', 'ch', 'th', 'wh', 'ph', 'ck', 'ng', 'nk'],
       },
       {
         id: 'step-3-blends',
-        label: 'Step 3: Blends & Glued/Welded Chunks',
-        description: 'Expands to CCVC/CVCC blends and welded endings (-all, -am, -an, -ing, -ank).',
-        patterns: { cvc: true, digraphs: true, blends: true, soft_c: false, soft_g: false, silent_e: false, vowel_teams: false, cvc_advanced_rules: true },
-        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: false, r_controlled: false, glued_welded: true, syllabication: false },
-        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','th','ch','ck','wh','ng','nk','dge','tch'],
+        label: 'Stage 3: Consonant Blends',
+        description: 'Adds initial and final consonant blends alongside digraphs.',
+        patterns: { cvc: true, digraphs: true, blends: true, cvc_advanced_rules: true },
+        phonogramGlyphs: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'qu', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'sh', 'ch', 'th', 'wh', 'ph', 'ck', 'ng', 'nk'],
       },
       {
         id: 'step-4-silent-e-soft',
-        label: 'Step 4: Silent E & Soft C/G',
-        description: 'Introduces CVCe long vowels and soft c/g before e, i, y.',
-        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: false, cvc_advanced_rules: false },
-        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: true, r_controlled: false, glued_welded: true, syllabication: false },
-        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','th','ch','ck','dge','tch','ng','nk'],
+        label: 'Stage 4: Silent E & Soft C/G',
+        description: 'Introduces CVCe and soft c/g rules.',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, cvc_advanced_rules: true },
+        phonogramGlyphs: DEFAULT_75_PHONOGRAMS.map((p) => p.glyph),
       },
       {
         id: 'step-5-r-controlled',
-        label: 'Step 5: R-Controlled & Vowel Teams',
-        description: 'Adds ar, er, ir, ur, or, ear, air, ee, ai, oa, ow, oo, igh.',
-        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: true, cvc_advanced_rules: false },
-        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: true, r_controlled: true, glued_welded: true, syllabication: false },
-        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','ee','th','ow','ai','oa','oo','ch','ay','ea','oi','oy','ui','au','aw','eu','ew','ey','ie','igh','eigh','ei','ck','dge','tch','kn','gn','wr','ph','wh','ng','nk','ar','er','ir','ur','or','ear','wor','air','are','ere','our'],
+        label: 'Stage 5: Vowel Teams & R-Controlled',
+        description: 'Adds vowel teams and r-controlled phonograms.',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: true, cvc_advanced_rules: true },
+        phonogramGlyphs: DEFAULT_75_PHONOGRAMS.map((p) => p.glyph),
       },
       {
         id: 'step-6-full-75',
-        label: 'Step 6: Full 75 Phonograms & Syllabication',
-        description: 'All 75 Basic Phonograms enabled, including multi-syllable closed & open syllables.',
-        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: true, cvc_advanced_rules: false },
-        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: true, r_controlled: true, glued_welded: true, syllabication: true },
+        label: 'Stage 6: Full 75 Phonograms',
+        description: 'Unlocks all 75 basic phonograms and multisyllabic practice.',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: true, cvc_advanced_rules: true },
         phonogramGlyphs: DEFAULT_75_PHONOGRAMS.map((p) => p.glyph),
       },
     ];
@@ -1068,6 +1208,10 @@
         autoPlaySound: true,
         tapTarget: { word: 'ship', count: 3 },
         rhymeSet: { words: ['cat', 'hat', 'sun'], hint: 'Two rhyme, one is the odd one out' },
+      },
+      decodables: {
+        selectedLesson: 8,
+        highlightSkill: true,
       },
     };
 
@@ -1504,8 +1648,18 @@
       if (state.patterns.blends) addList(WORD_BANK.blends.sense, 'blends');
       if (state.patterns.soft_c) addList(WORD_BANK.soft_c.sense, 'soft_c');
       if (state.patterns.soft_g) addList(WORD_BANK.soft_g.sense, 'soft_g');
+      if (state.patterns.silent_e) addList(WORD_BANK.silent_e.sense, 'silent_e');
+      if (state.patterns.vowel_teams) addList(WORD_BANK.vowel_teams.sense, 'vowel_teams');
+      // Include expanded Projector word bank (600+ decodable words) + 300+ 2- and 3-syllable words
+      Object.values(PROJECTOR_WORD_BANK).forEach((list) => addList(list, 'cvc'));
+      addList(MULTISYLLABLE_WORDS, 'syllabication');
       if (!entries.length) addList(WORD_BANK.cvc.sense, 'cvc');
-      return entries;
+      const seen = new Set();
+      return entries.filter((item) => {
+        if (seen.has(item.word)) return false;
+        seen.add(item.word);
+        return true;
+      });
     }
 
     // ------------------- Tab 1: Decodable Stories -------------------
@@ -1982,6 +2136,101 @@
       renderElkoninBoxes(-1, false);
     }
 
+    // Decode a phonogram's IndexedDB audio blob (if present) into an AudioBuffer for overlap blending
+    async function decodePhonogramAudioBuffer(ctx, phono, preferredSlot) {
+      try {
+        const { url } = await resolvePhonogramAudioUrl(phono, preferredSlot);
+        if (!url) return null;
+        const res = await fetch(url);
+        const arrBuf = await res.arrayBuffer();
+        return await ctx.decodeAudioData(arrBuf);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Blend Elkonin box audio files in order with a slight overlap (with TTS fallback if missing)
+    async function blendElkoninSequence(overlapSec = 0.09) {
+      const chunks = segmentIntoPhonograms(state.elkoninWord);
+      if (!chunks.length) return;
+
+      renderElkoninBoxes(-1, true);
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const phonos = chunks.map(
+        (chunk) => state.phonograms.find((p) => p.glyph.toLowerCase() === chunk) || { id: chunk, glyph: chunk }
+      );
+
+      if (!AudioCtx) {
+        speakText(state.elkoninWord, 0.9);
+        return;
+      }
+
+      const ctx = new AudioCtx();
+      try {
+        if (ctx.state === 'suspended') await ctx.resume();
+        const buffers = await Promise.all(
+          phonos.map((p) => decodePhonogramAudioBuffer(ctx, p, state.elkoninVowelSlot))
+        );
+
+        // If no custom audio exists for any box, fall back to speaking the whole word
+        if (buffers.every((b) => !b)) {
+          speakText(state.elkoninWord, 0.9);
+          return;
+        }
+
+        let cursor = ctx.currentTime + 0.02;
+        const timers = [];
+
+        buffers.forEach((buf, idx) => {
+          if (buf) {
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+
+            // Short edge envelopes prevent clicks where adjacent phonemes overlap
+            const gain = ctx.createGain();
+            const fade = Math.min(0.03, buf.duration * 0.2, overlapSec * 0.5);
+            gain.gain.setValueAtTime(0.0001, cursor);
+            gain.gain.linearRampToValueAtTime(1, cursor + fade);
+            const endAt = cursor + buf.duration;
+            if (endAt > cursor + fade * 2) {
+              gain.gain.setValueAtTime(1, endAt - fade);
+              gain.gain.linearRampToValueAtTime(0.0001, endAt);
+            }
+
+            src.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(cursor);
+
+            const highlightDelay = Math.max(0, (cursor - ctx.currentTime) * 1000);
+            timers.push(setTimeout(() => renderElkoninBoxes(idx, true), highlightDelay));
+
+            const step = Math.max(0.05, buf.duration - overlapSec);
+            cursor += step;
+          } else {
+            // Fallback for a single unrecorded box in an otherwise recorded word
+            const delay = Math.max(0, (cursor - ctx.currentTime) * 1000);
+            timers.push(
+              setTimeout(() => {
+                renderElkoninBoxes(idx, true);
+                speakText(phonos[idx].glyph, 0.95);
+              }, delay)
+            );
+            cursor += 0.28;
+          }
+        });
+
+        const totalMs = Math.max(250, (cursor - ctx.currentTime) * 1000 + 180);
+        await new Promise((resolve) => setTimeout(resolve, totalMs));
+        timers.forEach((t) => clearTimeout(t));
+        renderElkoninBoxes(-1, true);
+      } catch (e) {
+        speakText(state.elkoninWord, 0.9);
+      } finally {
+        setTimeout(() => ctx.close().catch(() => {}), 300);
+      }
+    }
+
     // ------------------- Tab 4: Falling Phonogram Sound Match -------------------
     function getFallingPool() {
       const enabledOnly = document.getElementById('falling-enabled-only').checked;
@@ -2346,20 +2595,20 @@
         stage.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Static Board • No Clicking Needed</div>
-              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Call out a sound or swat a letter (${proj.letters.length} letters)</h3>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[var(--accent-red)]">Static Board • No Clicking Needed</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1 text-[var(--ink-dark)]">Call out a sound or swat a letter (${proj.letters.length} letters)</h3>
             </div>
             <div class="flex items-center gap-2">
               ${[5, 6, 7, 8].map((n) => `
                 <button type="button" data-count="${n}" class="proj-count-btn px-3 py-1.5 rounded-xl text-xs font-extrabold ${
-                  proj.letterCount === n ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                  proj.letterCount === n ? 'bg-[var(--accent-teal)] text-white' : 'bg-white text-[var(--ink-dark)] border border-slate-300 hover:bg-[#e9f1f5]'
                 }">${n} Letters</button>
               `).join('')}
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             ${proj.letters.map((p) => `
-              <div class="rounded-3xl bg-white text-slate-950 border-4 border-amber-300 py-8 sm:py-10 flex flex-col items-center justify-center shadow-xl select-none">
+              <div class="rounded-3xl bg-white text-[var(--ink-dark)] border-4 border-[var(--bg-subtle)] py-8 sm:py-10 flex flex-col items-center justify-center shadow-md select-none">
                 <span class="text-6xl sm:text-8xl font-black tracking-tight">${p.glyph}</span>
               </div>
             `).join('')}
@@ -2379,17 +2628,17 @@
         stage.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">Static Board • 3 CVC Words</div>
-              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Blend each word aloud or point to the matching word</h3>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[#4b5d46]">Static Board • 3 CVC Words</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1 text-[var(--ink-dark)]">Blend each word aloud or point to the matching word</h3>
             </div>
-            <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">
+            <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white text-[var(--ink-dark)] border border-slate-300">
               ${state.elkoninSenseOnly ? 'Sense Only' : 'Sense + Nonsense'}
             </span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             ${proj.cvcWords.map((word, i) => `
-              <div class="rounded-3xl bg-white text-slate-950 border-4 border-emerald-400 py-10 sm:py-14 flex flex-col items-center justify-center shadow-xl select-none">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-2">Word ${i + 1}</span>
+              <div class="rounded-3xl bg-white text-[var(--ink-dark)] border-4 border-[var(--accent-sage)] py-10 sm:py-14 flex flex-col items-center justify-center shadow-md select-none">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500 mb-2">Word ${i + 1}</span>
                 <span class="text-6xl sm:text-7xl font-black tracking-wider">${word}</span>
               </div>
             `).join('')}
@@ -2403,14 +2652,14 @@
         stage.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-extrabold uppercase tracking-widest text-sky-300">Falling-Style Sound Cue • Auto-Played</div>
-              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Listen to the sound — student points to the wall match</h3>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[#3f6d84]">Falling-Style Sound Cue • Auto-Played</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1 text-[var(--ink-dark)]">Listen to the sound — student points to the wall match</h3>
             </div>
             <div class="flex items-center gap-2">
-              <button id="btn-proj-replay" type="button" class="tactile-btn bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl">
+              <button id="btn-proj-replay" type="button" class="tactile-btn bg-[var(--accent-teal)] hover:bg-[#4b7c94] text-white font-extrabold text-xs px-4 py-2 rounded-xl">
                 Play Sound Again
               </button>
-              <button id="btn-proj-reveal" type="button" class="tactile-btn bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">
+              <button id="btn-proj-reveal" type="button" class="tactile-btn bg-white hover:bg-[#f6eaed] text-[var(--ink-dark)] border border-slate-300 font-bold text-xs px-4 py-2 rounded-xl">
                 ${proj.soundRevealed ? 'Hide Answer' : 'Show Answer'}
               </button>
             </div>
@@ -2420,7 +2669,7 @@
               const isAnswer = proj.soundRevealed && target && p.id === target.id;
               return `
                 <div class="rounded-3xl py-9 sm:py-12 flex flex-col items-center justify-center border-4 select-none ${
-                  isAnswer ? 'bg-emerald-400 text-slate-950 border-white scale-105 shadow-2xl' : 'bg-white text-slate-950 border-sky-300 shadow-xl'
+                  isAnswer ? 'bg-[#e5eae2] text-[var(--ink-dark)] border-[#7d9276] scale-105 shadow-lg' : 'bg-white text-[var(--ink-dark)] border-[var(--accent-teal)] shadow-md'
                 }">
                   <span class="text-6xl sm:text-7xl font-black">${p.glyph}</span>
                 </div>
@@ -2442,9 +2691,9 @@
         const t = proj.tapTarget;
         stage.innerHTML = `
           <div class="text-center space-y-4">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Static Movement Target</div>
-            <div class="text-7xl sm:text-9xl font-black tracking-wider text-white">${t.word}</div>
-            <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-amber-400 text-slate-950 text-2xl sm:text-3xl font-black">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-[var(--accent-red)]">Static Movement Target</div>
+            <div class="text-7xl sm:text-9xl font-black tracking-wider text-[var(--ink-dark)]">${t.word}</div>
+            <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-[var(--bg-subtle)] text-[var(--ink-dark)] border-2 border-[var(--accent-red)] text-2xl sm:text-3xl font-black">
               Hop / Tap ${t.count} Times!
             </div>
           </div>
@@ -2456,12 +2705,12 @@
         const r = proj.rhymeSet;
         stage.innerHTML = `
           <div class="text-center space-y-2">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-fuchsia-300">Group Oral Prompt</div>
-            <h3 class="text-2xl sm:text-3xl font-extrabold">${r.hint}</h3>
+            <div class="text-xs font-extrabold uppercase tracking-widest text-[var(--accent-red)]">Group Oral Prompt</div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-[var(--ink-dark)]">${r.hint}</h3>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
             ${r.words.map((w) => `
-              <div class="rounded-3xl bg-white text-slate-950 border-4 border-fuchsia-300 py-10 flex items-center justify-center shadow-xl select-none">
+              <div class="rounded-3xl bg-white text-[var(--ink-dark)] border-4 border-[var(--bg-subtle)] py-10 flex items-center justify-center shadow-md select-none">
                 <span class="text-6xl sm:text-7xl font-black">${w}</span>
               </div>
             `).join('')}
@@ -2691,7 +2940,8 @@
         fr.revealed = false;
       } else if (g === 'syllable-jumps') {
         const sy = state.movement.syllable;
-        sy.idx = (sy.idx + 1) % SYLLABLE_JUMP_PROMPTS.length;
+        const prompts = getSyllableJumpPrompts();
+        sy.idx = (sy.idx + 1) % prompts.length;
         sy.completedSteps = [];
       } else if (g === 'sky-writing') {
         const pool = getMovementPhonogramPool();
@@ -2703,72 +2953,86 @@
         const pool = getMovementPhonogramPool();
         const cr = state.movement.crab;
         cr.moveIdx = (cr.moveIdx + 1) % CRAB_WALK_MOVES.length;
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        cr.choices = shuffled.slice(0, cr.choiceCount);
-        const target = cr.choices[Math.floor(Math.random() * cr.choices.length)];
-        cr.targetId = target.id;
+        cr.choices = [...pool].sort(() => Math.random() - 0.5).slice(0, cr.choiceCount);
+        cr.targetId = cr.choices[Math.floor(Math.random() * cr.choices.length)].id;
         cr.matched = false;
         cr.wrongIds = [];
       }
       renderMovementStage();
     }
 
+    function startFreezeTimer() {
+      stopFreezeTimer();
+      const fr = state.movement.freeze;
+      if (fr.remaining <= 0) fr.remaining = fr.seconds;
+      fr.frozen = false;
+      fr.timer = setInterval(() => {
+        fr.remaining -= 1;
+        if (fr.remaining <= 0) {
+          fr.remaining = 0;
+          fr.frozen = true;
+          stopFreezeTimer();
+          const target = state.phonograms.find((p) => p.id === fr.targetId) || state.phonograms[0];
+          playPhonogramSound(target);
+          awardMovementPoints(5, `Freeze! Target sound: "${target.glyph}".`);
+        }
+        renderMovementStage();
+      }, 1000);
+      renderMovementStage();
+    }
+
     function renderMovementStage() {
       updateMovementNavUI();
       const stage = document.getElementById('movement-stage');
+      if (!stage) return;
       const g = state.movement.subgame;
 
       if (g === 'phoneme-hop') {
+        if (!PHONEME_HOP_WORDS.length) PHONEME_HOP_WORDS = buildPhonemeHopWords();
         const hop = state.movement.hop;
-        const move = PHONEME_HOP_MOVES[hop.moveIdx];
-        const wordObj = PHONEME_HOP_WORDS[hop.wordIdx];
-        const activePhoneme = wordObj.phonemes[hop.step] || wordObj.phonemes[0];
-        const isTaught = state.patterns[wordObj.pattern] !== false;
+        const move = PHONEME_HOP_MOVES[hop.moveIdx % PHONEME_HOP_MOVES.length];
+        const entry = PHONEME_HOP_WORDS[hop.wordIdx % PHONEME_HOP_WORDS.length];
 
         stage.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">Phoneme Hop</span>
               <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-                ${move.action} and say each sound: <span class="text-indigo-600">${wordObj.phonemes.map((p) => `/${p}/`).join(' ')}</span>
+                ${move.action} for <span class="text-indigo-600">"${entry.word}"</span>
               </h3>
-              <p class="text-sm text-slate-600 mt-1">
-                ${move.verb} for <strong>"${wordObj.word}"</strong>
-                ${!isTaught ? '<span class="ml-2 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Untaught Pattern Toggle</span>' : ''}
-              </p>
+              <p class="text-sm text-slate-600 mt-1">${move.verb} (${entry.phonemes.length} sounds in pool of ${PHONEME_HOP_WORDS.length} words).</p>
             </div>
             <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
               New Prompt
             </button>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-${wordObj.phonemes.length} gap-3">
-            ${wordObj.phonemes.map((ph, i) => {
+          <div class="grid grid-cols-2 sm:grid-cols-${Math.min(entry.phonemes.length, 5)} gap-3">
+            ${entry.phonemes.map((chunk, i) => {
               const done = i < hop.step;
-              const current = i === hop.step && !hop.blended;
+              const active = i === hop.step && !hop.blended;
               return `
                 <button type="button" data-hop-idx="${i}" class="hop-tile tactile-btn rounded-2xl border-4 p-5 text-center transition ${
-                  current
-                    ? 'bg-amber-100 border-amber-500 scale-[1.02] shadow-md'
-                    : done
-                    ? 'bg-emerald-50 border-emerald-400'
-                    : 'bg-white border-slate-200'
+                  hop.blended || done
+                    ? 'bg-emerald-500 text-white border-emerald-600 shadow-md'
+                    : active
+                    ? 'bg-amber-100 text-slate-950 border-amber-500 scale-105'
+                    : 'bg-white text-slate-900 border-slate-200 hover:border-indigo-400'
                 }">
-                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Step ${i + 1} • ${move.action}</div>
-                  <div class="text-4xl font-extrabold text-slate-900 mt-1">/${ph}/</div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Hop ${i + 1}</div>
+                  <div class="text-3xl sm:text-4xl font-extrabold mt-1">${chunk}</div>
                 </button>
               `;
             }).join('')}
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
-            <div class="text-sm font-semibold text-slate-700">
-              ${hop.blended ? `Blended! <strong>${wordObj.word}</strong>` : `Current cue: <strong>${move.action}</strong> → <strong>/${activePhoneme}/</strong>`}
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="btn-hop-play" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl">Play Sound</button>
-              <button id="btn-hop-next-sound" type="button" class="tactile-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl">Next Sound</button>
-            </div>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-hop-next" type="button" class="tactile-btn bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl">
+              Next Hop (${Math.min(hop.step, entry.phonemes.length)}/${entry.phonemes.length})
+            </button>
+            <button id="btn-hop-blend" type="button" class="tactile-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-5 py-2.5 rounded-xl">
+              Blend "${entry.word}"
+            </button>
           </div>
         `;
 
@@ -2776,112 +3040,90 @@
         stage.querySelectorAll('.hop-tile').forEach((btn) => {
           btn.addEventListener('click', async () => {
             const idx = Number(btn.dataset.hopIdx);
-            hop.step = idx;
-            const phono = state.phonograms.find((p) => p.glyph === wordObj.phonemes[idx]) || { id: wordObj.phonemes[idx], glyph: wordObj.phonemes[idx] };
-            await playPhonogramSound(phono);
+            const chunk = entry.phonemes[idx];
+            hop.step = Math.max(hop.step, idx + 1);
+            const phono = state.phonograms.find((p) => p.glyph.toLowerCase() === chunk) || { id: chunk, glyph: chunk };
+            await playPhonogramSound(phono, state.elkoninVowelSlot);
             renderMovementStage();
           });
         });
-        document.getElementById('btn-hop-play').addEventListener('click', async () => {
-          if (hop.blended) {
-            speakText(wordObj.word, 0.9);
-            return;
-          }
-          const phono = state.phonograms.find((p) => p.glyph === activePhoneme) || { id: activePhoneme, glyph: activePhoneme };
-          await playPhonogramSound(phono);
-        });
-        document.getElementById('btn-hop-next-sound').addEventListener('click', async () => {
-          if (hop.step < wordObj.phonemes.length - 1) {
-            const phono = state.phonograms.find((p) => p.glyph === activePhoneme) || { id: activePhoneme, glyph: activePhoneme };
-            await playPhonogramSound(phono);
+        document.getElementById('btn-hop-next').addEventListener('click', async () => {
+          if (hop.step < entry.phonemes.length) {
+            const chunk = entry.phonemes[hop.step];
             hop.step += 1;
-            renderMovementStage();
-          } else if (!hop.blended) {
-            hop.blended = true;
-            speakText(wordObj.word, 0.9);
-            awardMovementPoints(5, `Blended "${wordObj.word}"!`);
-            renderMovementStage();
+            const phono = state.phonograms.find((p) => p.glyph.toLowerCase() === chunk) || { id: chunk, glyph: chunk };
+            await playPhonogramSound(phono, state.elkoninVowelSlot);
+            if (hop.step === entry.phonemes.length) {
+              awardMovementPoints(5, `Segmented "${entry.word}"!`);
+            }
           } else {
             nextPromptForCurrentSubgame();
+            return;
           }
+          renderMovementStage();
+        });
+        document.getElementById('btn-hop-blend').addEventListener('click', () => {
+          hop.blended = true;
+          hop.step = entry.phonemes.length;
+          speakText(entry.word, 0.9);
+          awardMovementPoints(5, `Blended "${entry.word}"!`);
+          renderMovementStage();
         });
         return;
       }
 
       if (g === 'freeze-dance') {
         const fr = state.movement.freeze;
-        const move = FREEZE_DANCE_MOVES[fr.moveIdx];
+        const move = FREEZE_DANCE_MOVES[fr.moveIdx % FREEZE_DANCE_MOVES.length];
         const target = state.phonograms.find((p) => p.id === fr.targetId) || state.phonograms[0];
 
         stage.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800">Sound Freeze Dance</span>
-              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-                ${move} — FREEZE when you hear ${fr.revealed ? `<span class="text-fuchsia-600">/${target.glyph}/</span>` : 'the target sound'}!
-              </h3>
-              <p class="text-sm text-slate-600 mt-1">Uses your custom recorded/uploaded IndexedDB audio when available.</p>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-800">Sound Freeze Dance</span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">${move}</h3>
+              <p class="text-sm text-slate-600 mt-1">When the timer hits 0, freeze and say the target phonogram sound.</p>
             </div>
             <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
               New Prompt
             </button>
           </div>
 
-          <div class="rounded-3xl p-6 sm:p-8 text-center border-4 transition ${
-            fr.frozen ? 'bg-sky-900 text-white border-sky-400' : 'bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white border-transparent'
-          }">
+          <div class="rounded-3xl ${fr.frozen ? 'bg-rose-600 text-white border-rose-800' : 'bg-slate-950 text-white border-indigo-400'} border-4 p-8 text-center space-y-2">
             <div class="text-xs font-extrabold uppercase tracking-widest opacity-80">
-              ${fr.frozen ? 'STATUE MODE — FROZEN!' : 'DANCE BEAT ACTIVE'}
+              ${fr.frozen ? 'FREEZE!' : 'Dancing Countdown'}
             </div>
-            <div id="freeze-countdown" class="text-6xl sm:text-7xl font-extrabold tabular-nums mt-2">${fr.remaining}s</div>
-            <div class="text-lg font-bold mt-2">
-              ${fr.revealed ? `Phonogram Card: <span class="px-3 py-1 rounded-xl bg-white text-slate-950 font-extrabold">${target.glyph}</span>` : 'Listen closely for the phonogram cue...'}
+            <div class="text-7xl font-black">${fr.remaining}s</div>
+            <div class="text-2xl font-extrabold mt-2">
+              ${fr.frozen || fr.revealed ? `Phonogram: "${target.glyph}"` : 'Listen & keep moving...'}
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-center gap-3">
-            <button id="btn-freeze-play" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3 rounded-xl">Play Target Sound</button>
-            <button id="btn-freeze-now" type="button" class="tactile-btn bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-sm">Freeze Now!</button>
-            <button id="btn-freeze-reveal" type="button" class="tactile-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl">Reveal Card</button>
+            <button id="btn-freeze-start" type="button" class="tactile-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl">
+              ${fr.timer ? 'Restart Timer' : 'Start Dance'}
+            </button>
+            <button id="btn-freeze-reveal" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3 rounded-xl">
+              ${fr.revealed ? 'Hide Cue' : 'Reveal Cue'}
+            </button>
           </div>
         `;
 
         document.getElementById('btn-subgame-new-prompt').addEventListener('click', nextPromptForCurrentSubgame);
-        document.getElementById('btn-freeze-play').addEventListener('click', () => playPhonogramSound(target));
+        document.getElementById('btn-freeze-start').addEventListener('click', startFreezeTimer);
         document.getElementById('btn-freeze-reveal').addEventListener('click', () => {
-          fr.revealed = true;
-          playPhonogramSound(target);
+          fr.revealed = !fr.revealed;
+          if (fr.revealed) playPhonogramSound(target);
           renderMovementStage();
         });
-        document.getElementById('btn-freeze-now').addEventListener('click', async () => {
-          stopFreezeTimer();
-          fr.frozen = true;
-          fr.revealed = true;
-          await playPhonogramSound(target);
-          awardMovementPoints(5, `Frozen on /${target.glyph}/!`);
-          renderMovementStage();
-        });
-
-        if (!fr.frozen && !fr.timer) {
-          fr.timer = setInterval(async () => {
-            fr.remaining -= 1;
-            const el = document.getElementById('freeze-countdown');
-            if (el) el.textContent = `${Math.max(0, fr.remaining)}s`;
-            if (fr.remaining <= 0) {
-              stopFreezeTimer();
-              fr.frozen = true;
-              fr.revealed = true;
-              await playPhonogramSound(target);
-              renderMovementStage();
-            }
-          }, 1000);
-        }
         return;
       }
 
       if (g === 'syllable-jumps') {
         const sy = state.movement.syllable;
-        const item = SYLLABLE_JUMP_PROMPTS[sy.idx];
+        const prompts = getSyllableJumpPrompts();
+        sy.idx = sy.idx % prompts.length;
+        const item = prompts[sy.idx];
         const isOnsetRime = item.mode === 'onset-rime';
 
         stage.innerHTML = `
@@ -3062,8 +3304,170 @@
       });
     }
 
-    function getScopedAwarenessItems(skill) {
+    function getCombinedAwarenessWordPool() {
+      const pool = [
+        ...WORD_BANK.cvc.sense,
+        ...WORD_BANK.blends.sense,
+        ...WORD_BANK.digraphs.sense,
+        ...WORD_BANK.soft_c.sense,
+        ...WORD_BANK.soft_g.sense,
+        ...WORD_BANK.silent_e.sense,
+        ...WORD_BANK.vowel_teams.sense,
+        ...Object.values(PROJECTOR_WORD_BANK).flat(),
+        ...MULTISYLLABLE_WORDS,
+      ]
+        .map((w) => String(w).toLowerCase().replace(/[^a-z]/g, ''))
+        .filter((w) => w.length >= 3);
+      return [...new Set(pool)];
+    }
+
+    function buildDynamicAwarenessBank(skill) {
       const base = AWARENESS_BANK[skill] || AWARENESS_BANK.rhyming;
+      const words = getCombinedAwarenessWordPool();
+      if (words.length < 12) return base;
+
+      const generated = [];
+      const maxItems = 120;
+
+      if (skill === 'rhyming') {
+        const byRime = new Map();
+        words.forEach((w) => {
+          const rime = w.length >= 3 ? w.slice(-2) : w;
+          if (!byRime.has(rime)) byRime.set(rime, []);
+          byRime.get(rime).push(w);
+        });
+        for (const [rime, group] of byRime.entries()) {
+          if (group.length < 2) continue;
+          const target = group[0];
+          const rhymeMatch = group[1];
+          const nonRhyme = words.find((w) => !w.endsWith(rime) && w !== target && w !== rhymeMatch);
+          if (!nonRhyme) continue;
+          const choices = [rhymeMatch, nonRhyme, group[2] || words[(generated.length * 7) % words.length]]
+            .filter((v, i, arr) => arr.indexOf(v) === i)
+            .slice(0, 3);
+          while (choices.length < 3) {
+            const filler = words[(generated.length * 13 + choices.length) % words.length];
+            if (!choices.includes(filler)) choices.push(filler);
+          }
+          generated.push({
+            cue: `Which word rhymes with ${target}?`,
+            spoken: target,
+            choices,
+            answer: rhymeMatch,
+            note: `Both ${target} and ${rhymeMatch} share the ending sound -${rime}.`,
+          });
+          if (generated.length >= maxItems) break;
+        }
+      } else if (skill === 'blending') {
+        for (let i = 0; i < words.length && generated.length < maxItems; i += 5) {
+          const target = words[i];
+          const chunks = segmentIntoPhonograms(target);
+          if (chunks.length < 2) continue;
+          const d1 = words[(i + 1) % words.length];
+          const d2 = words[(i + 2) % words.length];
+          const choices = [target, d1, d2].filter((v, idx, arr) => arr.indexOf(v) === idx);
+          if (choices.length < 3) continue;
+          generated.push({
+            cue: `Blend ${chunks.map((c) => `/${c}/`).join(' ')} together.`,
+            spoken: chunks.join(' '),
+            choices,
+            answer: target,
+            note: `Blending ${chunks.join(' + ')} makes ${target}.`,
+          });
+        }
+      } else if (skill === 'segmenting') {
+        for (let i = 0; i < words.length && generated.length < maxItems; i += 5) {
+          const target = words[i];
+          const count = segmentIntoPhonograms(target).length;
+          const opts = [...new Set([String(count), String(Math.max(1, count - 1)), String(count + 1)])];
+          while (opts.length < 3) opts.push(String(count + opts.length));
+          generated.push({
+            cue: `How many sounds are in ${target}?`,
+            spoken: target,
+            choices: opts.slice(0, 3),
+            answer: String(count),
+            note: `${target} segments into ${count} sound units.`,
+          });
+        }
+      } else if (skill === 'isolation') {
+        for (let i = 0; i < words.length && generated.length < maxItems; i += 5) {
+          const target = words[i];
+          const chunks = segmentIntoPhonograms(target);
+          if (chunks.length < 2) continue;
+          const first = `/${chunks[0]}/`;
+          const last = `/${chunks[chunks.length - 1]}/`;
+          const mid = `/${chunks[Math.floor(chunks.length / 2)]}/`;
+          const choices = [...new Set([first, mid, last])];
+          while (choices.length < 3) choices.push(`/${words[(i + choices.length) % words.length][0]}/`);
+          generated.push({
+            cue: `What is the first sound in ${target}?`,
+            spoken: target,
+            choices: choices.slice(0, 3),
+            answer: first,
+            note: `Initial sound of ${target} is ${first}.`,
+          });
+        }
+      } else if (skill === 'deletion') {
+        for (let i = 0; i < words.length && generated.length < maxItems; i += 5) {
+          const target = words[i];
+          const chunks = segmentIntoPhonograms(target);
+          if (chunks.length < 2) continue;
+          const dropped = chunks[0];
+          const remainder = chunks.slice(1).join('');
+          if (!remainder) continue;
+          const d1 = words[(i + 1) % words.length];
+          const d2 = words[(i + 2) % words.length];
+          const choices = [remainder, d1, d2].filter((v, idx, arr) => arr.indexOf(v) === idx);
+          if (choices.length < 3) continue;
+          generated.push({
+            cue: `Say ${target} without /${dropped}/.`,
+            spoken: target,
+            choices,
+            answer: remainder,
+            note: `Removing /${dropped}/ from ${target} leaves ${remainder}.`,
+          });
+        }
+      } else if (skill === 'substitution') {
+        for (let i = 0; i < words.length && generated.length < maxItems; i += 5) {
+          const target = words[i];
+          const chunks = segmentIntoPhonograms(target);
+          if (chunks.length < 2) continue;
+          const replacement = chunks[0] === 's' ? 'm' : 's';
+          const swapped = `${replacement}${chunks.slice(1).join('')}`;
+          const d1 = words[(i + 1) % words.length];
+          const choices = [swapped, target, d1].filter((v, idx, arr) => arr.indexOf(v) === idx);
+          if (choices.length < 3) continue;
+          generated.push({
+            cue: `Change /${chunks[0]}/ in ${target} to /${replacement}/.`,
+            spoken: target,
+            choices,
+            answer: swapped,
+            note: `Replacing /${chunks[0]}/ with /${replacement}/ gives ${swapped}.`,
+          });
+        }
+      } else if (skill === 'reversal') {
+        for (let i = 0; i < words.length && generated.length < maxItems; i += 5) {
+          const target = words[i];
+          const reversed = target.split('').reverse().join('');
+          const d1 = words[(i + 1) % words.length];
+          const d2 = words[(i + 2) % words.length];
+          const choices = [reversed, target, d1].filter((v, idx, arr) => arr.indexOf(v) === idx);
+          if (choices.length < 3) continue;
+          generated.push({
+            cue: `Say ${target} backwards.`,
+            spoken: target,
+            choices,
+            answer: reversed,
+            note: `${target} reversed is ${reversed}.`,
+          });
+        }
+      }
+
+      return generated.length > 0 ? [...base, ...generated] : base;
+    }
+
+    function getScopedAwarenessItems(skill) {
+      const base = buildDynamicAwarenessBank(skill);
       const enabledGlyphs = new Set(state.phonograms.filter((p) => p.enabled).map((p) => p.glyph.toLowerCase()));
       const scoped = base.filter((item) => {
         const spoken = (item.spoken || '').toLowerCase();
@@ -3090,87 +3494,148 @@
 
     function renderAwarenessStage() {
       updateAwarenessNavUI();
-      const aw = state.awareness;
-      const list = getScopedAwarenessItems(aw.skill);
-      const item = list[aw.index % list.length];
       const stage = document.getElementById('awareness-stage');
+      if (!stage) return;
+      const items = getScopedAwarenessItems(state.awareness.skill);
+      const item = items[state.awareness.index % items.length];
+      if (!item) return;
+
+      document.getElementById('awareness-score').textContent = state.awareness.score;
+      document.getElementById('awareness-streak').textContent = state.awareness.streak;
 
       stage.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
-              ${aw.skill}
-            </span>
-            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">${item.cue}</h3>
-            <p class="text-sm text-slate-600 mt-1">
-              Oral-first check: tap <strong>Say Cue</strong> so your learner listens before choosing.
-            </p>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">${state.awareness.skill}</div>
+            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${item.cue}</h3>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-awareness-speak" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl">
-              Say Cue
+          <div class="flex items-center gap-2">
+            <button id="btn-awareness-speak" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl">
+              Speak Cue
             </button>
-            <button id="btn-awareness-next" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-4 py-2.5 rounded-xl">
-              New Prompt
+            <button id="btn-awareness-next" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl">
+              Next Prompt
             </button>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           ${item.choices.map((choice) => {
-            const isPicked = aw.picked === choice;
+            const picked = state.awareness.picked === choice;
             const isCorrect = choice === item.answer;
-            let style = 'bg-white border-slate-300 text-slate-900 hover:border-indigo-500';
-            if (aw.picked) {
-              if (isCorrect) style = 'bg-emerald-500 border-emerald-700 text-white shadow-md';
-              else if (isPicked) style = 'bg-rose-100 border-rose-400 text-rose-900';
-              else style = 'bg-white/70 border-slate-200 text-slate-500';
+            let cls = 'bg-white border-slate-300 text-slate-900 hover:border-indigo-500';
+            if (state.awareness.picked) {
+              if (isCorrect) cls = 'bg-emerald-500 border-emerald-700 text-white';
+              else if (picked) cls = 'bg-rose-100 border-rose-500 text-rose-950';
             }
-            return `
-              <button type="button" data-choice="${choice}" class="awareness-choice tactile-btn rounded-2xl border-4 p-6 text-center text-2xl sm:text-3xl font-extrabold transition ${style}">
-                ${choice}
-              </button>
-            `;
+            return `<button type="button" data-choice="${choice}" class="awareness-choice tactile-btn border-4 rounded-2xl py-6 text-3xl font-black transition ${cls}">${choice}</button>`;
           }).join('')}
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 text-sm">
-          <div id="awareness-feedback" class="font-semibold text-slate-700">
-            ${aw.picked ? item.note : 'Tap an answer choice above to check.'}
-          </div>
-          <button id="btn-awareness-toggle-note" type="button" class="text-xs font-bold text-indigo-600 hover:underline">
-            ${aw.revealPrint ? 'Hide Tutor Note' : 'Show Tutor Note'}
-          </button>
-        </div>
-        <div id="awareness-tutor-note" class="${aw.revealPrint ? '' : 'hidden'} text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <strong>Tutor tip:</strong> ${item.note}
-        </div>
+        ${state.awareness.picked ? `<div class="rounded-2xl bg-white border border-slate-200 p-4 text-sm font-semibold text-slate-700">${item.note}</div>` : ''}
       `;
 
-      document.getElementById('btn-awareness-speak').addEventListener('click', () => speakText(item.spoken, 0.85));
-      document.getElementById('btn-awareness-next').addEventListener('click', nextAwarenessPrompt);
-      document.getElementById('btn-awareness-toggle-note').addEventListener('click', () => {
-        aw.revealPrint = !aw.revealPrint;
-        renderAwarenessStage();
-      });
-
+      document.getElementById('btn-awareness-speak')?.addEventListener('click', () => speakText(item.spoken || item.cue, 0.85));
+      document.getElementById('btn-awareness-next')?.addEventListener('click', nextAwarenessPrompt);
       stage.querySelectorAll('.awareness-choice').forEach((btn) => {
         btn.addEventListener('click', () => {
           const choice = btn.dataset.choice;
-          if (aw.picked) return;
-          aw.picked = choice;
+          if (state.awareness.picked) return;
+          state.awareness.picked = choice;
           if (choice === item.answer) {
-            aw.score += 10;
-            aw.streak += 1;
-            document.getElementById('awareness-score').textContent = aw.score;
-            document.getElementById('awareness-streak').textContent = aw.streak;
-            showToast(`Great ear! "${choice}" is correct.`, 'success');
+            state.awareness.score += 5;
+            state.awareness.streak += 1;
+            showToast('Correct!', 'success');
           } else {
-            aw.streak = 0;
-            document.getElementById('awareness-streak').textContent = '0';
-            showToast(`Not quite — answer is "${item.answer}".`, 'error');
+            state.awareness.streak = 0;
+            showToast(`Answer: ${item.answer}`, 'error');
           }
           renderAwarenessStage();
+        });
+      });
+    }
+
+    // ------------------- Tab 9: Decodables Reader -------------------
+    function renderDecodablesTab() {
+      const pills = document.getElementById('decodable-lesson-pills');
+      const card = document.getElementById('decodable-reader-card');
+      if (!pills || !card) return;
+
+      const selected = UFLI_DECODABLES.find((d) => d.lesson === state.decodables.selectedLesson) || UFLI_DECODABLES[0];
+      const highlight = !!state.decodables.highlightSkill;
+
+      pills.innerHTML = '';
+      UFLI_DECODABLES.forEach((item) => {
+        const active = item.lesson === selected.lesson;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        btn.textContent = `Lesson ${item.lesson}`;
+        btn.addEventListener('click', () => {
+          state.decodables.selectedLesson = item.lesson;
+          renderDecodablesTab();
+        });
+        pills.appendChild(btn);
+      });
+
+      const targetRegexByLesson = {
+        8: /\b(sit|tap|pim|is|in)\b/gi,
+        9: /\b(pin|tin|in|man|can)\b/gi,
+        10: /\b(pit|min|nat|fit|sit|sat|sap)\b/gi,
+        11: /\b(sam|pam|tan|mat|nap)\b/gi,
+        12: /\b(tom|not|on|dog|cot)\b/gi,
+        13: /\b(sid|dad|sad|did|mad)\b/gi,
+        14: /\b(cat|cam|can|cot)\b/gi,
+        15: /\b(pup|up|us|fun|sun|mud)\b/gi,
+        16: /\b(gus|dog|dig|dug|mud)\b/gi,
+        17: /\b(bug|bus|sib|bob|gab|bim|big|bad|but)\b/gi,
+      };
+      const regex = targetRegexByLesson[selected.lesson];
+
+      const formatLine = (line) => {
+        const tokens = line.split(/(\s+)/);
+        return tokens.map((tok) => {
+          if (/^\s+$/.test(tok)) return tok;
+          const clean = tok.replace(/[^a-zA-Z]/g, '').toLowerCase();
+          const isMatch = highlight && regex && regex.test(clean);
+          if (regex) regex.lastIndex = 0;
+          const cls = isMatch
+            ? 'bg-amber-200/90 text-slate-950 rounded-md px-1'
+            : 'hover:text-indigo-700';
+          return `<button type="button" data-word="${clean}" class="decodable-word ${cls} transition cursor-pointer">${tok}</button>`;
+        }).join('');
+      };
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+              Lesson ${selected.lesson} • ${selected.focus}
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">${selected.title}</h3>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-500">Tap any word to hear it</span>
+        </div>
+
+        <div class="space-y-3 text-2xl sm:text-3xl font-bold leading-relaxed text-slate-900">
+          ${selected.lines.map((line) => `<p>${formatLine(line)}</p>`).join('')}
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>${selected.credit}</span>
+          <span>Tip: Tap a word to send it to Elkonin Boxes</span>
+        </div>
+      `;
+
+      card.querySelectorAll('.decodable-word').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const word = btn.dataset.word;
+          if (!word) return;
+          speakText(word, 0.85);
+          state.elkoninWord = word;
+          const input = document.getElementById('elkonin-word-input');
+          if (input) input.value = word;
+          renderElkoninBoxes();
         });
       });
     }
@@ -3192,6 +3657,17 @@
       renderMovementStage();
       renderAwarenessStage();
       renderProjectorStage();
+      renderDecodablesTab();
+
+      // Decodables wiring
+      document.getElementById('decodable-highlight-toggle')?.addEventListener('change', (e) => {
+        state.decodables.highlightSkill = e.target.checked;
+        renderDecodablesTab();
+      });
+      document.getElementById('btn-decodable-read')?.addEventListener('click', () => {
+        const item = UFLI_DECODABLES.find((d) => d.lesson === state.decodables.selectedLesson) || UFLI_DECODABLES[0];
+        speakText(`${item.title}. ${item.lines.join(' ')}`, 0.85);
+      });
 
       // Projector Games wiring
       document.querySelectorAll('.proj-game-btn').forEach((btn) => {
@@ -3280,8 +3756,7 @@
       });
       document.getElementById('btn-elkonin-segment').addEventListener('click', segmentElkoninSequence);
       document.getElementById('btn-elkonin-blend').addEventListener('click', () => {
-        renderElkoninBoxes(-1, true);
-        speakText(state.elkoninWord, 0.9);
+        blendElkoninSequence(0.09);
       });
       document.getElementById('elkonin-reveal-letters').addEventListener('change', () => renderElkoninBoxes());
 
