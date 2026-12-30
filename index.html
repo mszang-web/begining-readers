@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phonics Studio — K-1 Tutoring &amp; 75 Basic Phonograms</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            dyslexia: ['"Atkinson Hyperlegible"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom animations & tactile styling for games and cards */
+    @keyframes tileFall {
+      from { transform: translateY(-76px); }
+      to { transform: translateY(var(--fall-distance, 380px)); }
+    }
+    .falling-tile {
+      animation: tileFall var(--fall-duration, 6s) linear forwards;
+    }
+    .falling-tile.paused {
+      animation-play-state: paused;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+    .glow-success {
+      animation: pulseGlow 0.7s ease-out;
+    }
+    .tactile-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .tactile-btn:active {
+      transform: translateY(2px);
+    }
+    /* Hide scrollbar on horizontal tab strips while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom palette from screenshot: blush rose, slate teal, terracotta red, muted sage */
+    :root {
+      --bg-canvas: #f4f3f1;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e3bcc4;
+      --accent-teal: #5d92ad;
+      --accent-red: #c84637;
+      --accent-sage: #b4bdb0;
+      --ink-dark: #252c32;
+    }
+    body.palette-applied {
+      background-color: var(--bg-canvas) !important;
+      color: var(--ink-dark) !important;
+    }
+    body.palette-applied #app-header {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-bottom-color: #d9d5d2 !important;
+    }
+    body.palette-applied .bg-indigo-600 {
+      background-color: var(--accent-teal) !important;
+    }
+    body.palette-applied .hover\:bg-indigo-700:hover,
+    body.palette-applied .hover\:bg-indigo-400:hover {
+      background-color: #4b7c94 !important;
+    }
+    body.palette-applied .bg-indigo-50 {
+      background-color: #e9f1f5 !important;
+    }
+    body.palette-applied .text-indigo-600,
+    body.palette-applied .text-indigo-700,
+    body.palette-applied .text-indigo-800,
+    body.palette-applied .text-indigo-900 {
+      color: #3f6d84 !important;
+    }
+    body.palette-applied .border-indigo-200,
+    body.palette-applied .border-indigo-100,
+    body.palette-applied .border-indigo-600 {
+      border-color: var(--accent-teal) !important;
+    }
+    body.palette-applied .bg-emerald-600,
+    body.palette-applied .bg-emerald-500 {
+      background-color: #7d9276 !important;
+    }
+    body.palette-applied .hover\:bg-emerald-700:hover,
+    body.palette-applied .hover\:bg-emerald-400:hover {
+      background-color: #687c62 !important;
+    }
+    body.palette-applied .bg-emerald-50,
+    body.palette-applied .bg-emerald-100 {
+      background-color: #e5eae2 !important;
+    }
+    body.palette-applied .text-emerald-700,
+    body.palette-applied .text-emerald-800,
+    body.palette-applied .text-emerald-900,
+    body.palette-applied .text-emerald-950,
+    body.palette-applied .text-emerald-400 {
+      color: #4b5d46 !important;
+    }
+    body.palette-applied .bg-rose-500,
+    body.palette-applied .bg-rose-600,
+    body.palette-applied .bg-rose-700 {
+      background-color: var(--accent-red) !important;
+    }
+    body.palette-applied .hover\:bg-rose-400:hover {
+      background-color: #b03a2d !important;
+    }
+    body.palette-applied .bg-rose-100,
+    body.palette-applied .bg-rose-50 {
+      background-color: #f6e4e1 !important;
+    }
+    body.palette-applied .text-rose-600,
+    body.palette-applied .text-rose-700,
+    body.palette-applied .text-rose-900,
+    body.palette-applied .text-rose-950 {
+      color: #9e3226 !important;
+    }
+    body.palette-applied .bg-amber-400,
+    body.palette-applied .bg-amber-500 {
+      background-color: var(--bg-subtle) !important;
+      color: var(--ink-dark) !important;
+    }
+    body.palette-applied .bg-amber-100,
+    body.palette-applied .bg-amber-50 {
+      background-color: #f6eaed !important;
+    }
+    body.palette-applied .text-amber-800,
+    body.palette-applied .text-amber-900,
+    body.palette-applied .text-amber-950,
+    body.palette-applied .text-amber-300 {
+      color: #7d4c58 !important;
+    }
+    body.palette-applied .bg-slate-900,
+    body.palette-applied .bg-slate-950 {
+      background-color: var(--ink-dark) !important;
+    }
+    body.palette-applied #falling-arena {
+      background-image: linear-gradient(to bottom, #e9f1f5, #f4f3f1 55%, var(--bg-subtle)) !important;
+    }
+    body.palette-applied #movement-stage {
+      background-image: linear-gradient(to bottom right, #f6eaed, #ffffff 55%, #e5eae2) !important;
+    }
+  </style>
+</head>
+<body class="palette-applied bg-slate-50 text-slate-900 font-sans min-h-screen antialiased selection:bg-indigo-200 selection:text-indigo-950">
+  <!-- Toast / Status Banner (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation Shell -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+          75
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+            Phonics Studio <span class="text-indigo-600 font-semibold text-sm hidden sm:inline">K–1 Tutoring</span>
+          </h1>
+          <p id="storage-status" class="text-xs text-slate-500 truncate">
+            Offline-ready • 75 Basic Phonograms • IndexedDB Audio
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Session Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl cursor-pointer transition">
+          <input id="global-high-contrast" type="checkbox" class="rounded accent-indigo-600" />
+          <span>High Contrast</span>
+        </label>
+        <button id="btn-export-json-top" type="button" class="tactile-btn text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-xl">
+          Export JSON
+        </button>
+        <button id="btn-reset-demo" type="button" class="tactile-btn text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-2 rounded-xl" title="Restore default 75-phonogram set">
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Tabs -->
+    <nav aria-label="Tutoring Modules" class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+      <button data-tab="elkonin" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition bg-indigo-600 text-white shadow-sm">
+        Elkonin Boxes
+      </button>
+      <button data-tab="falling" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
+        Falling Sounds
+      </button>
+      <button data-tab="studio" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
+        Phonogram Studio
+      </button>
+      <button data-tab="movement" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
+        Movement Games
+      </button>
+      <button data-tab="awareness" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
+        Phonemic Awareness
+      </button>
+      <button data-tab="projector" class="tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80">
+        Projector Games
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Shared Scope & Sequence + Taught Pattern Bar -->
+    <section id="pattern-control-bar" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Phonics Scope &amp; Sequence + Taught Pattern Filter
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Single source of truth for phonograms, Elkonin sound-box rules, Falling Sounds, Movement Games, and Phonemic Awareness.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl">
+            <span>Scope Stage</span>
+            <select id="scope-sequence-select" class="bg-transparent font-bold text-indigo-900 focus:outline-none"></select>
+          </label>
+          <button id="btn-apply-scope" type="button" class="tactile-btn text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl">
+            Apply Scope
+          </button>
+        </div>
+      </div>
+      <div id="pattern-toggles" class="flex flex-wrap gap-2"></div>
+      <div id="scope-sequence-summary" class="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2"></div>
+    </section>
+
+    <!-- TAB 1: ELKONIN BOXES (SEGMENTING & BLENDING) -->
+    <section id="tab-elkonin" class="tab-panel space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Elkonin Sound Boxes</h2>
+            <p class="text-sm text-slate-600">
+              Each box represents <strong>one phoneme (sound)</strong>—not necessarily one letter. Tap a box to hear its sound (custom IndexedDB audio first).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="elkonin-word-input" type="text" value="ship" maxlength="14" placeholder="Type word (e.g. stuff, ship, rabbit)"
+              class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold uppercase tracking-wider w-44 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <button id="btn-elkonin-load" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2 rounded-xl">
+              Load Word
+            </button>
+            <button id="btn-elkonin-preset" type="button" class="tactile-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-3 py-2 rounded-xl">
+              New Word
+            </button>
+          </div>
+        </div>
+
+        <!-- Elkonin Pool & Rule Summary (uses the single shared filter bar above) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Active Sound-Box Filters (Synced Above):
+            </span>
+            <span id="elkonin-active-filters" class="text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+              CVC Only
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-elkonin-sense-mode" type="button" role="switch" aria-checked="true" aria-label="Toggle CVC word pool between Sense Only and Sense plus Nonsense" class="tactile-btn inline-flex items-center gap-2 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white border border-emerald-700 shadow-sm" title="Click to toggle between Sense Only and Sense + Nonsense CVC words">
+              <span class="uppercase tracking-wider text-[10px] opacity-90">Toggle Pool:</span>
+              <span id="elkonin-sense-mode-label">Sense Only</span>
+              <span id="elkonin-sense-mode-track" class="relative inline-flex h-4 w-8 items-center rounded-full bg-emerald-950/40 transition-colors">
+                <span id="elkonin-sense-mode-thumb" class="inline-block h-3 w-3 translate-x-4 rounded-full bg-white shadow transition-transform"></span>
+              </span>
+            </button>
+            <span class="text-[11px] text-slate-500 hidden xl:inline">
+              start ≠ q,x • mid ≠ y • end ≠ c,h,j,q,r,v,w,y • c/g → a,o,u
+            </span>
+          </div>
+        </div>
+
+        <!-- Boxes Container -->
+        <div id="elkonin-boxes" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 py-6"></div>
+
+        <!-- Action Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <label class="text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-3 rounded-xl flex items-center gap-1.5">
+            <span>Vowel Slot</span>
+            <select id="elkonin-vowel-slot" class="bg-transparent font-bold focus:outline-none">
+              <option value="short" selected>Short</option>
+              <option value="long">Long</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <button id="btn-elkonin-segment" type="button" class="tactile-btn bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-sm shadow-sm">
+            Segment (Left → Right)
+          </button>
+          <button id="btn-elkonin-blend" type="button" class="tactile-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl text-sm shadow-sm">
+            Blend Together
+          </button>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold bg-slate-50 border border-slate-200 px-3.5 py-3 rounded-xl cursor-pointer">
+            <input id="elkonin-reveal-letters" type="checkbox" checked class="rounded accent-indigo-600" />
+            <span>Show Letters</span>
+          </label>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <span class="text-xs font-semibold text-slate-500">Try:</span>
+          <div id="elkonin-chips" class="flex flex-wrap items-center justify-center gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FALLING PHONOGRAM SOUND MATCH GAME -->
+    <section id="tab-falling" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Falling Phonogram Sound Match</h2>
+            <p class="text-sm text-slate-600">
+              Listen to the target phonogram sound, then tap the matching falling tile before it hits the floor.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <span>Vowel Slot</span>
+              <select id="falling-vowel-slot" class="bg-transparent font-bold focus:outline-none">
+                <option value="short" selected>Short</option>
+                <option value="long">Long</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <span>Tiles</span>
+              <select id="falling-choice-count" class="bg-transparent font-bold focus:outline-none">
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <span>Speed</span>
+              <select id="falling-speed" class="bg-transparent font-bold focus:outline-none">
+                <option value="9.5">Gentle (K)</option>
+                <option value="6.5" selected>Normal</option>
+                <option value="4.2">Brisk (1st)</option>
+              </select>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+              <input id="falling-enabled-only" type="checkbox" checked class="rounded accent-indigo-600" />
+              <span>Enabled Pool Only</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+              <input id="falling-pattern-sync" type="checkbox" checked class="rounded accent-indigo-600" />
+              <span>Match Word-Type Toggles</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- HUD & Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white rounded-2xl px-5 py-4">
+          <div class="flex items-center gap-5">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Score</div>
+              <div id="falling-score" class="text-2xl font-extrabold text-emerald-400">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Streak</div>
+              <div id="falling-streak" class="text-2xl font-extrabold text-amber-300">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Target</div>
+              <div id="falling-target-source" class="text-xs font-semibold text-indigo-300 mt-1">Ready</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-falling-replay" type="button" class="tactile-btn bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm px-4 py-2.5 rounded-xl">
+              Replay Sound
+            </button>
+            <button id="btn-falling-start" type="button" class="tactile-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl">
+              Start Round
+            </button>
+            <button id="btn-falling-stop" type="button" class="tactile-btn bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm px-4 py-2.5 rounded-xl">
+              Stop
+            </button>
+          </div>
+        </div>
+
+        <!-- Falling Arena -->
+        <div id="falling-arena" class="relative w-full h-[420px] sm:h-[460px] rounded-2xl bg-gradient-to-b from-sky-50 via-indigo-50/40 to-amber-100/70 border-2 border-slate-200 overflow-hidden select-none">
+          <div id="falling-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+            <p class="text-lg font-extrabold text-slate-800">Press "Start Round" to begin</p>
+            <p class="text-sm text-slate-500 max-w-md mt-1">
+              Uses your uploaded/recorded phonogram audio from IndexedDB first, with speech/tone fallback when custom audio isn't attached.
+            </p>
+          </div>
+          <div id="falling-feedback" class="absolute top-3 left-1/2 -translate-x-1/2 z-20 text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200 shadow hidden"></div>
+          <!-- Floor line -->
+          <div class="absolute bottom-0 inset-x-0 h-3 bg-amber-400/70 border-t border-amber-500/50"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PHONOGRAM & AUDIO STUDIO (75 BASIC PHONOGRAMS + JSON + RECORD/UPLOAD) -->
+    <section id="tab-studio" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">75 Basic Phonograms &amp; Audio Studio</h2>
+            <p class="text-sm text-slate-600">
+              Import/export your phonogram JSON schema, toggle enabled status for games, and record or upload custom MP3/WAV audio per phonogram.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="tactile-btn cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+              <span>Import JSON</span>
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btn-export-json-studio" type="button" class="tactile-btn bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+              Export JSON + Audio
+            </button>
+            <button id="btn-enable-all-phonograms" type="button" class="tactile-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl">
+              Enable All 75
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Category Filter -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <input id="studio-search" type="search" placeholder="Filter phonograms (e.g. sh, qu, ar, igh)..."
+            class="border border-slate-300 rounded-xl px-3.5 py-2 text-sm flex-1 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <div id="studio-category-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Phonograms Grid -->
+        <div id="phonogram-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MOVEMENT & KINESTHETIC READING ACTIVITIES -->
+    <section id="tab-movement" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Movement &amp; Kinesthetic Reading Games</h2>
+            <p class="text-sm text-slate-600">
+              Pick a movement subgame below to enter its dedicated stage. Tap <strong>New Prompt</strong> inside any game for a fresh movement + phonics round.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session Score</div>
+              <div id="movement-total-score" class="text-xl font-extrabold text-indigo-600">0</div>
+            </div>
+            <div class="h-7 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Streak</div>
+              <div id="movement-total-streak" class="text-xl font-extrabold text-emerald-600">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Subgame Launcher Buttons -->
+        <div id="movement-subgame-nav" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <button type="button" data-subgame="phoneme-hop" class="movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">Game 1</div>
+            <div class="text-base font-extrabold mt-0.5">Phoneme Hop</div>
+            <div class="text-xs opacity-90 mt-0.5">Move &amp; say each sound</div>
+          </button>
+          <button type="button" data-subgame="freeze-dance" class="movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 2</div>
+            <div class="text-base font-extrabold mt-0.5">Sound Freeze Dance</div>
+            <div class="text-xs text-slate-500 mt-0.5">Dance &amp; freeze on cue</div>
+          </button>
+          <button type="button" data-subgame="syllable-jumps" class="movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 3</div>
+            <div class="text-base font-extrabold mt-0.5">Syllable &amp; Blend Jumps</div>
+            <div class="text-xs text-slate-500 mt-0.5">Chunks &amp; onset-rime</div>
+          </button>
+          <button type="button" data-subgame="sky-writing" class="movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 4</div>
+            <div class="text-base font-extrabold mt-0.5">Sky Writing Phonograms</div>
+            <div class="text-xs text-slate-500 mt-0.5">Air-trace 75 phonograms</div>
+          </button>
+          <button type="button" data-subgame="crab-walk" class="movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 5</div>
+            <div class="text-base font-extrabold mt-0.5">Crab Walk Match</div>
+            <div class="text-xs text-slate-500 mt-0.5">Lane sound hunt</div>
+          </button>
+        </div>
+
+        <!-- Dedicated Subgame Stage -->
+        <div id="movement-stage" class="rounded-3xl border-2 border-indigo-100 bg-gradient-to-br from-indigo-50/70 via-white to-amber-50/50 p-5 sm:p-7 space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: PHONEMIC AWARENESS (LOGIC OF ENGLISH SKILLS) -->
+    <section id="tab-awareness" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Oral-First • Logic of English Skills
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Phonemic Awareness Lab</h2>
+            <p class="text-sm text-slate-600">
+              Practice oral sound manipulation without relying on print first: rhyming, blending, segmenting, isolation, deletion, substitution, and reversal.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Score</div>
+              <div id="awareness-score" class="text-xl font-extrabold text-indigo-600">0</div>
+            </div>
+            <div class="h-7 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Streak</div>
+              <div id="awareness-streak" class="text-xl font-extrabold text-emerald-600">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill Selector Buttons -->
+        <div id="awareness-skill-nav" class="flex flex-wrap gap-2">
+          <button type="button" data-skill="rhyming" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white">Rhyming</button>
+          <button type="button" data-skill="blending" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Blending</button>
+          <button type="button" data-skill="segmenting" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Segmenting</button>
+          <button type="button" data-skill="isolation" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Sound Isolation</button>
+          <button type="button" data-skill="deletion" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Deletion</button>
+          <button type="button" data-skill="substitution" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Substitution</button>
+          <button type="button" data-skill="reversal" class="awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Reversal</button>
+        </div>
+
+        <!-- Active Activity Stage -->
+        <div id="awareness-stage" class="rounded-3xl border-2 border-slate-200 bg-slate-50/70 p-5 sm:p-7 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 8: PROJECTOR GAMES (NON-INTERACTIVE / STATIC LARGE-SCREEN PROMPTS) -->
+    <section id="tab-projector" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+              Non-Interactive • Wall / Whiteboard Ready
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Projector Games</h2>
+            <p class="text-sm text-slate-600">
+              Static, high-contrast prompts designed for a non-touch projector. Students can point, swat, hop, or call out answers without clicking the screen.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <span>Vowel Slot</span>
+              <select id="projector-vowel-slot" class="bg-transparent font-bold focus:outline-none">
+                <option value="short" selected>Short</option>
+                <option value="long">Long</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Static Projector Subgame Selector -->
+        <div id="projector-game-nav" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <button type="button" data-proj="letter-wall" class="proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">Game 1</div>
+            <div class="text-base font-extrabold mt-0.5">5–8 Letter Board</div>
+            <div class="text-xs opacity-90 mt-0.5">Random alphabet set</div>
+          </button>
+          <button type="button" data-proj="cvc-trio" class="proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 2</div>
+            <div class="text-base font-extrabold mt-0.5">3 CVC Words</div>
+            <div class="text-xs text-slate-500 mt-0.5">Read, tap, or swat trio</div>
+          </button>
+          <button type="button" data-proj="sound-cue" class="proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 3</div>
+            <div class="text-base font-extrabold mt-0.5">Sound Cue Board</div>
+            <div class="text-xs text-slate-500 mt-0.5">Auto-plays Studio audio</div>
+          </button>
+          <button type="button" data-proj="tap-counts" class="proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 4</div>
+            <div class="text-base font-extrabold mt-0.5">Sound Hop Numbers</div>
+            <div class="text-xs text-slate-500 mt-0.5">Static phoneme targets</div>
+          </button>
+          <button type="button" data-proj="rhyme-wall" class="proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Game 5</div>
+            <div class="text-base font-extrabold mt-0.5">Rhyme &amp; Odd-Out</div>
+            <div class="text-xs text-slate-500 mt-0.5">Group oral display</div>
+          </button>
+        </div>
+
+        <!-- Static Projector Stage -->
+        <div id="projector-stage" class="rounded-3xl border-4 border-slate-900 bg-slate-950 text-white p-6 sm:p-10 min-h-[340px] flex flex-col justify-center space-y-6"></div>
+
+        <!-- Bottom Refresh Control for Non-Interactive Projector Viewing -->
+        <div class="flex items-center justify-center pt-1">
+          <button id="btn-projector-refresh" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base px-8 py-3.5 rounded-2xl shadow-sm">
+            Refresh Prompt
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * PHONICS STUDIO — Offline-capable K-1 Tutoring App
+     * Includes:
+     *  - 75 Basic Phonograms starter dataset (category-tagged, JSON import/export)
+     *  - IndexedDB audio blob storage + MediaRecorder + MP3/WAV upload
+     *  - Web Speech API + Web Audio API tone fallback
+     *  - Decodable text-only phonics stories with taught/untaught toggles
+     *  - Sense / Nonsense word generator with Soft C, Soft G, digraphs, blends
+     *  - Elkonin boxes for segmenting & blending
+     *  - Falling Phonogram Sound Match game
+     *  - Movement & kinesthetic reading prompts with timer
+     * =========================================================================
+     */
+
+    const STORAGE_KEYS = {
+      phonograms: 'phonics_studio_phonograms_v1',
+      patterns: 'phonics_studio_patterns_v1',
+      prefs: 'phonics_studio_prefs_v1',
+      scope: 'phonics_studio_scope_v1',
+    };
+
+    const DB_NAME = 'PhonicsStudioAudioDB';
+    const DB_STORE = 'phonogram_audio';
+
+    // Logic of English 75 Basic Phonograms starter dataset
+    const DEFAULT_75_PHONOGRAMS = [
+      { id: 'a', glyph: 'a', category: 'vowels', hint: 'ă, ā, ah', enabled: true },
+      { id: 'b', glyph: 'b', category: 'consonants', hint: 'b', enabled: true },
+      { id: 'c', glyph: 'c', category: 'consonants', hint: 'k, s', enabled: true },
+      { id: 'd', glyph: 'd', category: 'consonants', hint: 'd', enabled: true },
+      { id: 'e', glyph: 'e', category: 'vowels', hint: 'ĕ, ē', enabled: true },
+      { id: 'f', glyph: 'f', category: 'consonants', hint: 'f', enabled: true },
+      { id: 'g', glyph: 'g', category: 'consonants', hint: 'g, j', enabled: true },
+      { id: 'h', glyph: 'h', category: 'consonants', hint: 'h', enabled: true },
+      { id: 'i', glyph: 'i', category: 'vowels', hint: 'ĭ, ī, ē', enabled: true },
+      { id: 'j', glyph: 'j', category: 'consonants', hint: 'j', enabled: true },
+      { id: 'k', glyph: 'k', category: 'consonants', hint: 'k', enabled: true },
+      { id: 'l', glyph: 'l', category: 'consonants', hint: 'l', enabled: true },
+      { id: 'm', glyph: 'm', category: 'consonants', hint: 'm', enabled: true },
+      { id: 'n', glyph: 'n', category: 'consonants', hint: 'n', enabled: true },
+      { id: 'o', glyph: 'o', category: 'vowels', hint: 'ŏ, ō, oo', enabled: true },
+      { id: 'p', glyph: 'p', category: 'consonants', hint: 'p', enabled: true },
+      { id: 'qu', glyph: 'qu', category: 'multi-letter', hint: 'kw', enabled: true },
+      { id: 'r', glyph: 'r', category: 'consonants', hint: 'r', enabled: true },
+      { id: 's', glyph: 's', category: 'consonants', hint: 's, z', enabled: true },
+      { id: 't', glyph: 't', category: 'consonants', hint: 't', enabled: true },
+      { id: 'u', glyph: 'u', category: 'vowels', hint: 'ŭ, ū, oo', enabled: true },
+      { id: 'v', glyph: 'v', category: 'consonants', hint: 'v', enabled: true },
+      { id: 'w', glyph: 'w', category: 'consonants', hint: 'w', enabled: true },
+      { id: 'x', glyph: 'x', category: 'consonants', hint: 'ks, z', enabled: true },
+      { id: 'y', glyph: 'y', category: 'vowels', hint: 'ĭ, ī, y, ē', enabled: true },
+      { id: 'z', glyph: 'z', category: 'consonants', hint: 'z', enabled: true },
+      { id: 'sh', glyph: 'sh', category: 'multi-letter', hint: 'sh', enabled: true },
+      { id: 'ee', glyph: 'ee', category: 'multi-letter', hint: 'ē', enabled: true },
+      { id: 'th', glyph: 'th', category: 'multi-letter', hint: 'th (unvoiced/voiced)', enabled: true },
+      { id: 'ow', glyph: 'ow', category: 'multi-letter', hint: 'ō, ow', enabled: true },
+      { id: 'ai', glyph: 'ai', category: 'multi-letter', hint: 'ā', enabled: true },
+      { id: 'oa', glyph: 'oa', category: 'multi-letter', hint: 'ō', enabled: true },
+      { id: 'oo', glyph: 'oo', category: 'multi-letter', hint: 'oo, ōō, ŏ', enabled: true },
+      { id: 'ch', glyph: 'ch', category: 'multi-letter', hint: 'ch, k, sh', enabled: true },
+      { id: 'ay', glyph: 'ay', category: 'multi-letter', hint: 'ā', enabled: true },
+      { id: 'ea', glyph: 'ea', category: 'multi-letter', hint: 'ē, ĕ, ā', enabled: true },
+      { id: 'oi', glyph: 'oi', category: 'multi-letter', hint: 'oi', enabled: true },
+      { id: 'oy', glyph: 'oy', category: 'multi-letter', hint: 'oi', enabled: true },
+      { id: 'ui', glyph: 'ui', category: 'multi-letter', hint: 'oo, ū, ĭ', enabled: true },
+      { id: 'au', glyph: 'au', category: 'multi-letter', hint: 'ah', enabled: true },
+      { id: 'aw', glyph: 'aw', category: 'multi-letter', hint: 'ah', enabled: true },
+      { id: 'eu', glyph: 'eu', category: 'multi-letter', hint: 'oo, ū', enabled: true },
+      { id: 'ew', glyph: 'ew', category: 'multi-letter', hint: 'oo, ū', enabled: true },
+      { id: 'ey', glyph: 'ey', category: 'multi-letter', hint: 'ā, ē, ĭ', enabled: true },
+      { id: 'ie', glyph: 'ie', category: 'multi-letter', hint: 'ē, ī', enabled: true },
+      { id: 'igh', glyph: 'igh', category: 'multi-letter', hint: 'ī', enabled: true },
+      { id: 'eigh', glyph: 'eigh', category: 'multi-letter', hint: 'ā', enabled: true },
+      { id: 'ei', glyph: 'ei', category: 'multi-letter', hint: 'ā, ē, ī', enabled: true },
+      { id: 'ck', glyph: 'ck', category: 'multi-letter', hint: 'k (after short vowel)', enabled: true },
+      { id: 'dge', glyph: 'dge', category: 'multi-letter', hint: 'j (after short vowel)', enabled: true },
+      { id: 'tch', glyph: 'tch', category: 'multi-letter', hint: 'ch (after short vowel)', enabled: true },
+      { id: 'kn', glyph: 'kn', category: 'multi-letter', hint: 'n', enabled: true },
+      { id: 'gn', glyph: 'gn', category: 'multi-letter', hint: 'n', enabled: true },
+      { id: 'wr', glyph: 'wr', category: 'multi-letter', hint: 'r', enabled: true },
+      { id: 'ph', glyph: 'ph', category: 'multi-letter', hint: 'f', enabled: true },
+      { id: 'wh', glyph: 'wh', category: 'multi-letter', hint: 'wh', enabled: true },
+      { id: 'ng', glyph: 'ng', category: 'multi-letter', hint: 'ng', enabled: true },
+      { id: 'nk', glyph: 'nk', category: 'multi-letter', hint: 'nk', enabled: true },
+      { id: 'ar', glyph: 'ar', category: 'r-controlled', hint: 'ar', enabled: true },
+      { id: 'er', glyph: 'er', category: 'r-controlled', hint: 'er', enabled: true },
+      { id: 'ir', glyph: 'ir', category: 'r-controlled', hint: 'er', enabled: true },
+      { id: 'ur', glyph: 'ur', category: 'r-controlled', hint: 'er', enabled: true },
+      { id: 'or', glyph: 'or', category: 'r-controlled', hint: 'or, er', enabled: true },
+      { id: 'ear', glyph: 'ear', category: 'r-controlled', hint: 'er, ear, ar', enabled: true },
+      { id: 'wor', glyph: 'wor', category: 'r-controlled', hint: 'wer', enabled: true },
+      { id: 'air', glyph: 'air', category: 'r-controlled', hint: 'air', enabled: true },
+      { id: 'are', glyph: 'are', category: 'r-controlled', hint: 'air', enabled: true },
+      { id: 'ere', glyph: 'ere', category: 'r-controlled', hint: 'eer, air, er', enabled: true },
+      { id: 'our', glyph: 'our', category: 'r-controlled', hint: 'er, oor, ow, or', enabled: true },
+      { id: 'oe', glyph: 'oe', category: 'multi-letter', hint: 'ō', enabled: true },
+      { id: 'ue', glyph: 'ue', category: 'multi-letter', hint: 'oo, ū', enabled: true },
+      { id: 'ough', glyph: 'ough', category: 'multi-letter', hint: 'ō, oo, off, ow, aw, uf', enabled: true },
+      { id: 'ti', glyph: 'ti', category: 'multi-letter', hint: 'sh', enabled: true },
+      { id: 'ci', glyph: 'ci', category: 'multi-letter', hint: 'sh', enabled: true },
+      { id: 'si', glyph: 'si', category: 'multi-letter', hint: 'sh, zh', enabled: true },
+    ];
+
+    const DEFAULT_PATTERNS = {
+      cvc: true,
+      digraphs: false,
+      blends: false,
+      soft_c: false,
+      soft_g: false,
+      silent_e: false,
+      vowel_teams: false,
+      cvc_advanced_rules: true,
+    };
+
+    const PATTERN_LABELS = {
+      cvc: 'Short Vowels (CVC)',
+      digraphs: 'Digraphs (sh, ch, th, wh, ck)',
+      blends: 'Consonant Blends',
+      soft_c: 'Soft C (ce, ci, cy)',
+      soft_g: 'Soft G (ge, gi, gy)',
+      silent_e: 'Silent E (CVCe)',
+      vowel_teams: 'Vowel Teams (ee, ai, oa)',
+      cvc_advanced_rules: 'CVC Guard (c/g + e/i)',
+    };
+
+    const ELKONIN_TYPE_LABELS = {
+      blends_digraphs: 'Blends & Digraphs',
+      floss: 'FLOSS Rule',
+      silent_e: 'Silent E',
+      r_controlled: 'R-Controlled',
+      glued_welded: 'Glued/Welded',
+      syllabication: 'Syllabication',
+    };
+
+    const WORD_BANK = {
+      cvc: {
+        sense: [
+          'cat','map','hat','van','bag','jam','pan','rat','fan','cab','dad','lap','mad','nap','ram','sad','tag','wag','yam','zap','bat','dam','gag','ham','lab','nag','pad','pal','rag','tap',
+          'bed','pen','net','red','hen','jet','leg','men','pet','ten','web','wet','den','gem','keg','led','peg','set','vet','yep','beg','bet','fed','get','hem','met','pep','wed','yew','zen',
+          'pig','sit','fin','lid','bib','dig','fig','hip','jig','kid','lip','mix','pin','rip','sip','tip','wig','win','zip','bit','dim','dip','fit','gig','hit','kit','mid','nib','rim','wit',
+          'dog','pot','box','hot','cop','cob','dot','fog','hop','job','log','mop','nod','pop','rob','sob','top','bop','con','cot','fox','got','jot','lot','mom','rot','tom','tot','vow','wok',
+          'sun','cup','bug','run','bus','cub','dug','fun','gum','hug','jug','mug','nut','pup','rub','tug','bud','bun','but','cud','cut','dub','dud','gut','hum','hut','jut','nun','pub','sum',
+        ],
+        nonsense: [
+          'bap','daz','fap','gax','haz','jaf','kag','lax','mav','naz','pav','raj','sav','tav','vax','wap','zaf','baf','caj','dap','faz','gav','hap','jaz','kav','laz','maj','nav','paj','zav',
+          'dep','feg','gec','hev','jek','kev','lez','meb','neg','pev','rez','sev','tev','vep','wez','yeg','zek','bef','dej','fem','gez','hej','jep','kem','lev','mej','nej','pej','rej',
+          'bif','cik','div','fij','gip','hiz','jiv','kib','liv','mib','niv','pib','riz','siv','tiv','viz','wib','ziv','bij','cim','fiv','gij','hij','jik','kij','lij','mij','nij','pij',
+          'cof','doj','foz','gox','hoj','jox','koz','loj','moz','nox','poz','roj','soj','toj','voz','wox','boj','com','doz','foj','goj','hoz','jom','koj','lom','moj','noj','poj','roz',
+          'bup','duj','fuz','gux','huj','jup','kuz','luj','muz','nup','puj','ruz','suj','tuj','vuj','wuz','zup','buj','cum','duz','fuj','guj','huz','jum','kuj','lum','muj','nuj','puz','ruj',
+        ],
+      },
+      blends: {
+        sense: [
+          'flag','glad','plan','sled','clip','flip','slip','plug','blob','clap','flat','plum','plot','glass','bled','blip','blot','clam','clan','clef','club','flap','fled','flex','flit','flop','glum','glut','plop','plus',
+          'crab','drum','frog','grin','trip','drop','grip','trap','bran','crop','crib','drag','fret','prop','trot','brad','brag','brim','brisk','crud','dreg','drip','drug','frat','grid','grim','grub','prod','trim',
+          'stop','swim','skip','spin','snap','spat','scan','skid','slob','smug','snag','spot','stem','step','swan','scab','scad','scam','scat','skiff','skit','slab','slag','slam','slap','slat','snob',
+          'lamp','hand','jump','desk','fast','gift','melt','tent','band','camp','dump','lift','mask','nest','sand','belt','bent','bump','colt','damp','dent','felt','gulp','held','kelp','lent','limp','lump','mend','pact',
+          'crust','draft','print','spend','crisp','drift','glint','plank','scrub','split','strap','trust','twist','frost','blink','brand','brunt','clamp','craft','crest','drink','flank','flint','frisk','grant','grunt','plump','prank','sprint','stamp',
+        ],
+        nonsense: ['blap','frem','stog','drab','clum','snib','gron','plip'],
+      },
+      digraphs: {
+        sense: [
+          'ship','shop','shed','shin','shut','fish','wish','dish','rush','cash','mash','rash','bash','hush','posh','shell','shock','shaft','shelf','shift','shag','sham','shim','shuck','shun','shunt','plush','slush',
+          'chip','chop','chin','chat','chum','rich','much','such','inch','bench','lunch','pinch','bunch','catch','match','latch','patch','chess','chest','chill','chug','chump','chunk','drench','flinch','hutch','pitch','sketch','witch',
+          'that','them','then','thin','thick','bath','path','math','with','moth','cloth','broth','theft','thud','thump','think','thank','thorn','throb','sixth','smith','tenth','thrash','thrift','thrill','thrum','thrust','thwack','filth','width',
+          'when','whiz','whim','whip','whisk','whack','wham','whelp','whiff','whop','whet','whig','whin','whit','whup','whirr','whelk','whelm','whippet','whopper','whimper','whisper','whittle','whammy','wheedle','whacky','whizbang','wheezy','whimsy',
+          'duck','lock','rock','back','sack','pack','neck','deck','kick','lick','pick','sick','sock','dock','buck','luck','tuck','truck','black','clock','brick','click','crack','flick','frock','puck','shack','snack','speck','stuck',
+        ],
+        nonsense: ['shab','chep','thog','whut','ckib','shom'],
+      },
+      soft_c: {
+        sense: ['cent','cell','city','cite','ice','ace','mice','race','face','rice','spice','slice'],
+        nonsense: ['cib','cec','cyb','fice','loce'],
+      },
+      soft_g: {
+        sense: ['gem','gym','giant','cage','page','stage','edge','badge','bridge','ginger'],
+        nonsense: ['geb','gib','gyb','dage','pige'],
+      },
+      silent_e: {
+        sense: ['cape','kite','bike','hope','cube','make','name','time','home','ride','gate','note'],
+        nonsense: ['bape','kine','dote','fube'],
+      },
+      vowel_teams: {
+        sense: ['rain','train','boat','coat','tree','seed','play','day','moon','book','light','night'],
+        nonsense: ['bain','foat','dree','plai'],
+      },
+    };
+
+    const ELKONIN_WORD_BANKS = {
+      blends_digraphs: ['ship','chat','thin','duck','flag','stop','lamp','nest','frog','crab'],
+      floss: ['puff','huff','bell','hill','miss','kiss','buzz','jazz','cliff','stuff'],
+      silent_e: ['cape','kite','bike','hope','cube','make','time','ride'],
+      r_controlled: ['car','her','bird','corn','surf','barn','fern','storm'],
+      glued_welded: ['ball','hall','jam','ham','fan','man','ring','sing','bank','tank'],
+      syllabication: ['rabbit','napkin','tiger','robot','magnet','sunset','basket','lemon'],
+    };
+
+    // Expanded Projector Games word bank (Short vowels, Blends, Digraphs + bonus decodable words)
+    const PROJECTOR_WORD_BANK = {
+      shortA: [
+        'cat','map','hat','van','bag','jam','pan','rat','fan','cab','dad','lap','mad','nap','ram','sad','tag','wag','yam','zap','bat','dam','gag','ham','lab','nag','pad','pal','rag','tap',
+        'can','tan','man','ran','ban','gab','jab','tab','lad','bad','had','lag','sag','cam','dam','lam','pam','sam','wax','tax','max','yak'
+      ],
+      shortE: [
+        'bed','pen','net','red','hen','jet','leg','men','pet','ten','web','wet','den','gem','keg','led','peg','set','vet','yep','beg','bet','fed','get','hem','met','pep','wed','yew','zen',
+        'den','fen','hem','ken','rem','hex','vex','lex','beg','meg','peg','let','ret','whet','peck','deck','beck'
+      ],
+      shortI: [
+        'pig','sit','fin','lid','bib','dig','fig','hip','jig','kid','lip','mix','pin','rip','sip','tip','wig','win','zip','bit','dim','dip','fit','gig','hit','kit','mid','nib','rim','wit',
+        'bin','din','kin','sin','tin','bid','hid','rid','big','rig','zig','him','jim','rim','vim','fix','six'
+      ],
+      shortO: [
+        'dog','pot','box','hot','cop','cob','dot','fog','hop','job','log','mop','nod','pop','rob','sob','top','bop','con','cot','fox','got','jot','lot','mom','rot','tom','tot','vow','wok',
+        'bog','cog','hog','jog','fob','lob','mob','don','eon','son','won','bos','cos','dos','fos','lox','pox','vox'
+      ],
+      shortU: [
+        'sun','cup','bug','run','bus','cub','dug','fun','gum','hug','jug','mug','nut','pup','rub','tug','bud','bun','but','cud','cut','dub','dud','gut','hum','hut','jut','nun','pub','sum',
+        'bun','dun','gun','pun','buck','duck','luck','muck','puck','suck','tuck','huff','puff','stuff','cuff','buzz','fuzz'
+      ],
+      lBlends: [
+        'flag','glad','plan','sled','clip','flip','slip','plug','blob','clap','flat','plum','plot','glass','bled','blip','blot','clam','clan','clef','club','flap','fled','flex','flit','flop','glum','glut','plop','plus',
+        'glint','plank','blink','flank','flint','glory','plume','slate','slice','glide'
+      ],
+      rBlends: [
+        'crab','drum','frog','grin','trip','drop','grip','trap','bran','crop','crib','drag','fret','prop','trot','brad','brag','brim','brisk','brrr','crud','dreg','drip','drug','frat','grid','grim','grub','prod','trim',
+        'brand','crust','draft','grant','print','prank','track','trick','truck','crisp'
+      ],
+      sBlends: [
+        'stop','swim','skip','spin','snap','spat','scan','skid','slob','smug','snag','spot','stem','step','swan','scab','scad','scam','scat','skiff','skit','slab','slag','slam','slap','slat','sled','slosh','smug','snob',
+        'spend','spent','spill','spit','split','stamp','strap','strip','stump','swift'
+      ],
+      endingBlends: [
+        'lamp','hand','jump','desk','fast','gift','melt','tent','band','camp','dump','lift','mask','nest','sand','belt','bent','bump','colt','damp','dent','felt','gulp','held','kelp','lent','limp','lump','mend','pact',
+        'bank','sink','pink','wink','tank','bond','fond','pond','wind','bolt','jolt','volt'
+      ],
+      mixedBlends: [
+        'crust','draft','print','spend','crisp','drift','glint','plank','scrub','split','strap','trust','twist','frost','blink','brand','brunt','clamp','craft','crest','drink','flank','flint','frisk','grant','grunt','plump','prank','sprint','stamp',
+        'scram','scrap','shrimp','spring','string','strong','splint','thrash','thrift','thrill'
+      ],
+      shDigraphs: [
+        'ship','shop','shed','shin','shut','fish','wish','dish','rush','cash','mash','rash','bash','hush','posh','shell','shock','shaft','shelf','shift','shag','sham','shat','shim','shin','shuck','shun','shunt','plush','slush',
+        'brush','crush','flush','fresh','flash','slash','smash','trash','splash','shrub'
+      ],
+      chDigraphs: [
+        'chip','chop','chin','chat','chum','rich','much','such','inch','bench','lunch','pinch','bunch','catch','match','latch','patch','chess','chest','chill','chug','chump','chunk','drench','flinch','hutch','pitch','retch','sketch','witch',
+        'branch','crunch','french','launch','munch','punch','ranch','stanch','trench','wrench'
+      ],
+      thDigraphs: [
+        'that','them','then','thin','thick','bath','path','math','with','moth','cloth','broth','theft','thud','thump','think','thank','thorn','throb','sixth','smith','tenth','thrash','thrift','thrill','thrum','thrust','thwack','filth','width',
+        'depth','fifth','north','south','worth','breath','health','stealth','thimble','thistle'
+      ],
+      whDigraphs: [
+        'when','whiz','whim','whip','whisk','whack','wham','whelp','whiff','whop','whet','whig','whin','whit','whup','whirr','whiz','whelk','whelm','whippet','whopper','whimper','whisper','whittle','whammy','wheedle','whacky','whizbang','wheezy','whimsy',
+        'wheat','wheel','where','which','while','white','whoop','whorl','wharf','whirled'
+      ],
+      ckDigraphs: [
+        'duck','lock','rock','back','sack','pack','neck','deck','kick','lick','pick','sick','sock','dock','buck','luck','tuck','truck','black','clock','brick','click','crack','flick','frock','puck','shack','snack','speck','stuck',
+        'block','flock','knock','smack','stack','stock','track','trick','clockwork','backpack'
+      ],
+    };
+
+    const PHONEME_HOP_MOVES = [
+      { action: 'Hop', verb: 'Hop once for each phoneme' },
+      { action: 'Pat your tummy', verb: 'Tap your tummy for each phoneme' },
+      { action: 'Stomp', verb: 'Stomp each sound into the floor' },
+      { action: 'Touch your shoulders', verb: 'Tap shoulders down to knees for each sound' },
+      { action: 'Clap', verb: 'Clap crisply for each phoneme' },
+    ];
+
+    let PHONEME_HOP_WORDS = [];
+
+    const FREEZE_DANCE_MOVES = [
+      'Wiggle like jelly',
+      'Spin in slow motion',
+      'March like a robot',
+      'Float like a cloud',
+      'Bounce gently',
+    ];
+
+    const SYLLABLE_JUMP_PROMPTS = [
+      { mode: 'syllables', move: 'Jump', parts: ['rab', 'bit'], word: 'rabbit' },
+      { mode: 'syllables', move: 'Hop', parts: ['sun', 'set'], word: 'sunset' },
+      { mode: 'syllables', move: 'Clap & jump', parts: ['ti', 'ger'], word: 'tiger' },
+      { mode: 'syllables', move: 'Step', parts: ['mag', 'net'], word: 'magnet' },
+      { mode: 'onset-rime', move: 'Frog-leap', parts: ['sh', 'ip'], word: 'ship' },
+      { mode: 'onset-rime', move: 'Frog-leap', parts: ['fl', 'ag'], word: 'flag' },
+      { mode: 'onset-rime', move: 'Frog-leap', parts: ['st', 'op'], word: 'stop' },
+    ];
+
+    const SKY_WRITING_MOVES = [
+      { title: 'Big Arm Sky-Write', cue: 'Use straight arm from the shoulder and say the sound as you trace.' },
+      { title: 'Two-Finger Pointer Trace', cue: 'Point with two fingers and trace smoothly in the air.' },
+      { title: 'Slow-Motion Ribbon Trace', cue: 'Draw a giant ribbon in front of you while voicing the phonogram.' },
+    ];
+
+    const CRAB_WALK_MOVES = [
+      'Crab-walk sideways to the matching lane',
+      'Side-step like a crab and tap the phonogram you hear',
+      'Scuttle across the floor, freeze, and pick the match',
+    ];
+
+    const AWARENESS_BANK = {
+      rhyming: [
+        { cue: 'Which word rhymes with cat?', spoken: 'cat', choices: ['hat', 'sun', 'pig'], answer: 'hat', note: 'Both end with the rime -at.' },
+        { cue: 'Which word rhymes with ship?', spoken: 'ship', choices: ['trip', 'map', 'dog'], answer: 'trip', note: 'Both end with -ip.' },
+        { cue: 'Which word rhymes with bell?', spoken: 'bell', choices: ['shell', 'cup', 'van'], answer: 'shell', note: 'Both end with -ell.' },
+      ],
+      blending: [
+        { cue: 'Blend /s/ /a/ /t/ together.', spoken: 's a t', choices: ['sat', 'sit', 'set'], answer: 'sat', note: 'Short a in the middle makes sat.' },
+        { cue: 'Blend /sh/ /o/ /p/ together.', spoken: 'sh o p', choices: ['ship', 'shop', 'shot'], answer: 'shop', note: 'Digraph sh + o + p.' },
+        { cue: 'Blend /f/ /l/ /a/ /g/ together.', spoken: 'f l a g', choices: ['flag', 'frog', 'flat'], answer: 'flag', note: 'L-blend fl + ag.' },
+      ],
+      segmenting: [
+        { cue: 'How many sounds are in dog?', spoken: 'dog', choices: ['2', '3', '4'], answer: '3', note: '/d/ /o/ /g/ = 3 phonemes.' },
+        { cue: 'How many sounds are in ship?', spoken: 'ship', choices: ['2', '3', '4'], answer: '3', note: '/sh/ /i/ /p/ = 3 phonemes.' },
+        { cue: 'How many sounds are in stop?', spoken: 'stop', choices: ['3', '4', '5'], answer: '4', note: '/s/ /t/ /o/ /p/ = 4 phonemes.' },
+      ],
+      isolation: [
+        { cue: 'What is the first sound in sun?', spoken: 'sun', choices: ['/s/', '/u/', '/n/'], answer: '/s/', note: 'Initial phoneme is /s/.' },
+        { cue: 'What is the middle sound in pen?', spoken: 'pen', choices: ['/p/', '/e/', '/n/'], answer: '/e/', note: 'Medial short vowel is /e/.' },
+        { cue: 'What is the last sound in fish?', spoken: 'fish', choices: ['/f/', '/i/', '/sh/'], answer: '/sh/', note: 'Final digraph is /sh/.' },
+      ],
+      deletion: [
+        { cue: 'Say stop without /s/.', spoken: 'stop', choices: ['top', 'pot', 'sop'], answer: 'top', note: 'Removing initial /s/ leaves top.' },
+        { cue: 'Say clap without /l/.', spoken: 'clap', choices: ['cap', 'lap', 'map'], answer: 'cap', note: 'Removing second sound /l/ leaves cap.' },
+        { cue: 'Say hand without /d/.', spoken: 'hand', choices: ['han', 'and', 'band'], answer: 'han', note: 'Dropping final /d/ leaves han.' },
+      ],
+      substitution: [
+        { cue: 'Change /m/ in map to /t/.', spoken: 'map', choices: ['tap', 'mat', 'mop'], answer: 'tap', note: 'Replacing initial /m/ with /t/ gives tap.' },
+        { cue: 'Change /i/ in pig to /o/.', spoken: 'pig', choices: ['pug', 'pog', 'dig'], answer: 'pog', note: 'Swapping medial vowel /i/ to /o/.' },
+        { cue: 'Change /t/ in cat to /p/.', spoken: 'cat', choices: ['cap', 'can', 'cot'], answer: 'cap', note: 'Swapping final /t/ to /p/ gives cap.' },
+      ],
+      reversal: [
+        { cue: 'Say net backwards.', spoken: 'net', choices: ['ten', 'pen', 'tan'], answer: 'ten', note: '/n/-/e/-/t/ reversed is /t/-/e/-/n/.' },
+        { cue: 'Say pan backwards.', spoken: 'pan', choices: ['nap', 'map', 'pat'], answer: 'nap', note: '/p/-/a/-/n/ reversed is /n/-/a/-/p/.' },
+        { cue: 'Say raw backwards.', spoken: 'raw', choices: ['war', 'saw', 'law'], answer: 'war', note: 'Reversing phonemes gives war.' },
+      ],
+    };
+
+    // Scope & Sequence stages aligned to the 75 Basic Phonograms & K-1 progression
+    const SCOPE_SEQUENCE = [
+      {
+        id: 'step-1-cvc',
+        label: 'Step 1: Short Vowels & Core Consonants (CVC)',
+        description: 'Single-letter consonants & vowels for CVC segmenting, blending, and sound matching.',
+        patterns: { cvc: true, digraphs: false, blends: false, soft_c: false, soft_g: false, silent_e: false, vowel_teams: false, cvc_advanced_rules: true },
+        elkoninTypes: { blends_digraphs: false, floss: false, silent_e: false, r_controlled: false, glued_welded: false, syllabication: false },
+        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','r','s','t','v','w','x','y','z','a','e','i','o','u'],
+      },
+      {
+        id: 'step-2-digraphs',
+        label: 'Step 2: Digraphs & FLOSS (sh, ch, th, wh, ck)',
+        description: 'Adds consonant digraphs and doubled final consonants (ff, ll, ss, zz).',
+        patterns: { cvc: true, digraphs: true, blends: false, soft_c: false, soft_g: false, silent_e: false, vowel_teams: false, cvc_advanced_rules: true },
+        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: false, r_controlled: false, glued_welded: false, syllabication: false },
+        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','th','ch','ck','wh','ng','nk'],
+      },
+      {
+        id: 'step-3-blends',
+        label: 'Step 3: Blends & Glued/Welded Chunks',
+        description: 'Expands to CCVC/CVCC blends and welded endings (-all, -am, -an, -ing, -ank).',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: false, soft_g: false, silent_e: false, vowel_teams: false, cvc_advanced_rules: true },
+        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: false, r_controlled: false, glued_welded: true, syllabication: false },
+        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','th','ch','ck','wh','ng','nk','dge','tch'],
+      },
+      {
+        id: 'step-4-silent-e-soft',
+        label: 'Step 4: Silent E & Soft C/G',
+        description: 'Introduces CVCe long vowels and soft c/g before e, i, y.',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: false, cvc_advanced_rules: false },
+        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: true, r_controlled: false, glued_welded: true, syllabication: false },
+        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','th','ch','ck','dge','tch','ng','nk'],
+      },
+      {
+        id: 'step-5-r-controlled',
+        label: 'Step 5: R-Controlled & Vowel Teams',
+        description: 'Adds ar, er, ir, ur, or, ear, air, ee, ai, oa, ow, oo, igh.',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: true, cvc_advanced_rules: false },
+        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: true, r_controlled: true, glued_welded: true, syllabication: false },
+        phonogramGlyphs: ['b','c','d','f','g','h','j','k','l','m','n','p','qu','r','s','t','v','w','x','y','z','a','e','i','o','u','sh','ee','th','ow','ai','oa','oo','ch','ay','ea','oi','oy','ui','au','aw','eu','ew','ey','ie','igh','eigh','ei','ck','dge','tch','kn','gn','wr','ph','wh','ng','nk','ar','er','ir','ur','or','ear','wor','air','are','ere','our'],
+      },
+      {
+        id: 'step-6-full-75',
+        label: 'Step 6: Full 75 Phonograms & Syllabication',
+        description: 'All 75 Basic Phonograms enabled, including multi-syllable closed & open syllables.',
+        patterns: { cvc: true, digraphs: true, blends: true, soft_c: true, soft_g: true, silent_e: true, vowel_teams: true, cvc_advanced_rules: false },
+        elkoninTypes: { blends_digraphs: true, floss: true, silent_e: true, r_controlled: true, glued_welded: true, syllabication: true },
+        phonogramGlyphs: DEFAULT_75_PHONOGRAMS.map((p) => p.glyph),
+      },
+    ];
+
+    // App State
+    const state = {
+      activeTab: 'elkonin',
+      scopeId: localStorage.getItem(STORAGE_KEYS.scope) || SCOPE_SEQUENCE[0].id,
+      phonograms: loadPhonograms(),
+      patterns: loadPatterns(),
+      prefs: loadPrefs(),
+      genWords: [],
+      spotlight: null,
+      genChecked: 0,
+      genCorrect: 0,
+      elkoninWord: 'ship',
+      elkoninSenseOnly: true,
+      elkoninTypes: {
+        blends_digraphs: false,
+        floss: false,
+        silent_e: false,
+        r_controlled: false,
+        glued_welded: false,
+        syllabication: false,
+      },
+      studioCategory: 'all',
+      studioSearch: '',
+      audioCache: new Map(), // slotKey -> objectUrl
+      recorder: { mediaRecorder: null, chunks: [], recordingKey: null, recordingLabel: '' },
+      elkoninVowelSlot: 'short',
+      fallingVowelSlot: 'short',
+      falling: {
+        running: false,
+        score: 0,
+        streak: 0,
+        target: null,
+        spawnTimer: null,
+        activeTiles: [],
+      },
+      movement: {
+        subgame: 'phoneme-hop',
+        score: 0,
+        streak: 0,
+        hop: { moveIdx: 0, wordIdx: 0, step: 0, blended: false },
+        freeze: { moveIdx: 0, targetId: 'sh', seconds: 8, remaining: 8, timer: null, frozen: false, revealed: false },
+        syllable: { idx: 0, completedSteps: [] },
+        sky: { phonoId: 'ch', moveIdx: 0, traced: false },
+        crab: { moveIdx: 0, targetId: 'ch', choices: [], choiceCount: 4, matched: false, wrongIds: [] },
+      },
+      awareness: {
+        skill: 'rhyming',
+        index: 0,
+        score: 0,
+        streak: 0,
+        picked: null,
+        revealPrint: false,
+      },
+      projector: {
+        game: 'letter-wall',
+        vowelSlot: 'short',
+        letterCount: 6,
+        letters: [],
+        cvcWords: [],
+        soundChoices: [],
+        soundTargetId: null,
+        soundRevealed: false,
+        autoPlaySound: true,
+        tapTarget: { word: 'ship', count: 3 },
+        rhymeSet: { words: ['cat', 'hat', 'sun'], hint: 'Two rhyme, one is the odd one out' },
+      },
+    };
+
+    // ------------------- Persistence Helpers -------------------
+    function loadPhonograms() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.phonograms);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) { console.warn(e); }
+      return structuredClone(DEFAULT_75_PHONOGRAMS);
+    }
+
+    function savePhonograms() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.phonograms, JSON.stringify(state.phonograms));
+      } catch (e) { showToast('Could not save phonogram list to localStorage.', 'error'); }
+    }
+
+    function loadPatterns() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.patterns);
+        if (raw) return { ...DEFAULT_PATTERNS, ...JSON.parse(raw) };
+      } catch (e) { console.warn(e); }
+      return { ...DEFAULT_PATTERNS };
+    }
+
+    function savePatterns() {
+      localStorage.setItem(STORAGE_KEYS.patterns, JSON.stringify(state.patterns));
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.prefs);
+        if (raw) return { highContrast: false, dyslexiaFont: true, fontSize: 'text-xl', flagUntaught: true, ...JSON.parse(raw) };
+      } catch (e) { console.warn(e); }
+      return { highContrast: false, dyslexiaFont: true, fontSize: 'text-xl', flagUntaught: true };
+    }
+
+    function savePrefs() {
+      localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(state.prefs));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-500',
+      };
+      el.className = `border rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // ------------------- IndexedDB Audio Store -------------------
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveAudioBlob(phonogramId, blob) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(blob, phonogramId);
+        tx.oncomplete = () => {
+          if (state.audioCache.has(phonogramId)) {
+            URL.revokeObjectURL(state.audioCache.get(phonogramId));
+          }
+          state.audioCache.set(phonogramId, URL.createObjectURL(blob));
+          resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAudioUrl(phonogramId) {
+      if (state.audioCache.has(phonogramId)) return state.audioCache.get(phonogramId);
+      try {
+        const db = await openAudioDB();
+        const blob = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(phonogramId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          state.audioCache.set(phonogramId, url);
+          return url;
+        }
+      } catch (e) { console.warn(e); }
+      return null;
+    }
+
+    function isVowelPhonogram(phono) {
+      return phono && (phono.category === 'vowels' || ['a', 'e', 'i', 'o', 'u', 'y'].includes((phono.glyph || '').toLowerCase()));
+    }
+
+    function getPhonogramSoundCount(phono) {
+      if (!phono || !phono.hint) return isVowelPhonogram(phono) ? 3 : 1;
+      const glyph = (phono.glyph || '').toLowerCase();
+      const parts = String(phono.hint)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const baseCount = Math.max(1, parts.length);
+      if (['i', 'y', 'u'].includes(glyph)) return Math.max(4, baseCount);
+      return baseCount;
+    }
+
+    function getPhonogramSlots(phono) {
+      const count = getPhonogramSoundCount(phono);
+      const hints = String(phono?.hint || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (isVowelPhonogram(phono)) {
+        const slots = [];
+        for (let i = 0; i < count; i++) {
+          if (i === 0) slots.push({ id: 'short', label: 'Short Vowel', cue: hints[i] || '' });
+          else if (i === 1) slots.push({ id: 'long', label: 'Long Vowel', cue: hints[i] || '' });
+          else slots.push({ id: `other_${i - 1}`, label: count === 3 ? 'Other Sound' : `Other Sound ${i - 1}`, cue: hints[i] || '' });
+        }
+        return slots;
+      }
+
+      const slots = [{ id: 'common', label: 'Common Sound', cue: hints[0] || '' }];
+      for (let i = 1; i < count; i++) {
+        slots.push({
+          id: `other_${i}`,
+          label: count === 2 ? 'Other Sound' : `Other Sound ${i}`,
+          cue: hints[i] || '',
+        });
+      }
+      return slots;
+    }
+
+    function getSlotAudioKey(phono, preferredSlot = null) {
+      const base = encodeURIComponent(String(phono.audioKey || phono.id || phono.glyph || 'phono'));
+      const slots = getPhonogramSlots(phono);
+      const slotIndex = slots.findIndex((s) => s.id === preferredSlot);
+      const chosenSlot = slotIndex >= 0
+        ? slots[slotIndex]
+        : (isVowelPhonogram(phono)
+          ? (slots.find((s) => s.id === (state.elkoninVowelSlot || 'short')) || slots[0])
+          : slots[0]);
+      const idx = Math.max(0, slots.findIndex((s) => s.id === chosenSlot.id));
+      return `slot::${base}::${idx}::${chosenSlot.id}`;
+    }
+
+    async function resolvePhonogramAudioUrl(phono, preferredSlot = null) {
+      const slots = getPhonogramSlots(phono);
+      const order = [];
+      if (preferredSlot) order.push(preferredSlot);
+      if (isVowelPhonogram(phono)) {
+        order.push('short', 'long', ...slots.filter((s) => s.id.startsWith('other')).map((s) => s.id));
+      } else {
+        order.push('common', ...slots.filter((s) => s.id.startsWith('other')).map((s) => s.id));
+      }
+      for (const slotId of [...new Set(order)]) {
+        if (!slots.some((s) => s.id === slotId)) continue;
+        const url = await getAudioUrl(getSlotAudioKey(phono, slotId));
+        if (url) return { url, slotId };
+      }
+      return { url: null, slotId: null };
+    }
+
+    async function resolveExactSlotAudioUrl(phono, preferredSlot = null) {
+      if (!phono) return { url: null, slotId: null };
+      const slots = getPhonogramSlots(phono);
+      const targetSlot = slots.find((s) => s.id === preferredSlot)
+        || (isVowelPhonogram(phono) ? slots[0] : slots.find((s) => s.id === 'common') || slots[0]);
+      if (!targetSlot) return { url: null, slotId: null };
+      const url = await getAudioUrl(getSlotAudioKey(phono, targetSlot.id));
+      return url ? { url, slotId: targetSlot.id } : { url: null, slotId: targetSlot.id };
+    }
+
+    async function deleteAudioBlob(phonogramId) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(phonogramId);
+        tx.oncomplete = () => {
+          if (state.audioCache.has(phonogramId)) {
+            URL.revokeObjectURL(state.audioCache.get(phonogramId));
+            state.audioCache.delete(phonogramId);
+          }
+          resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAudioBlob(phonogramId) {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(phonogramId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.warn(e);
+        return null;
+      }
+    }
+
+    async function getAllAudioEntries() {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const entries = [];
+          const req = store.openCursor();
+          req.onsuccess = () => {
+            const cursor = req.result;
+            if (cursor) {
+              entries.push({ key: cursor.key, blob: cursor.value });
+              cursor.continue();
+            } else {
+              resolve(entries);
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.warn(e);
+        return [];
+      }
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function dataUrlToBlob(dataUrl) {
+      const res = await fetch(dataUrl);
+      return res.blob();
+    }
+
+    // ------------------- Audio Playback Engine -------------------
+    function playToneFallback(freq = 520, duration = 0.16) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) { /* ignore */ }
+    }
+
+    function speakText(text, rate = 0.9) {
+      if (!('speechSynthesis' in window)) {
+        playToneFallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = rate;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function playPhonogramSound(phonogram, preferredSlot = null, exactSlotOnly = false) {
+      if (!phonogram) return false;
+      const { url: customUrl } = exactSlotOnly
+        ? await resolveExactSlotAudioUrl(phonogram, preferredSlot)
+        : await resolvePhonogramAudioUrl(phonogram, preferredSlot);
+      if (customUrl) {
+        return new Promise((resolve) => {
+          const audio = new Audio(customUrl);
+          audio.onended = () => resolve(true);
+          audio.onerror = () => {
+            speakText(phonogram.glyph, 0.85);
+            resolve(false);
+          };
+          audio.play().catch(() => {
+            speakText(phonogram.glyph, 0.85);
+            resolve(false);
+          });
+        });
+      }
+      speakText(phonogram.glyph, 0.85);
+      return false;
+    }
+
+    // ------------------- Tabs & Pattern Controls -------------------
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition bg-indigo-600 text-white shadow-sm'
+          : 'tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition text-slate-600 bg-slate-100/80 hover:bg-slate-200/80';
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+      if (tabId !== 'movement') {
+        stopFreezeTimer();
+      }
+      if (tabId !== 'falling' && state.falling.running) {
+        stopFallingGame(false);
+      }
+      if (tabId === 'projector') {
+        refreshProjectorPrompt(true);
+      }
+    }
+
+    function syncElkoninTypesFromPatterns() {
+      state.elkoninTypes = {
+        blends_digraphs: !!(state.patterns.digraphs || state.patterns.blends),
+        floss: !!state.patterns.digraphs,
+        silent_e: !!state.patterns.silent_e,
+        r_controlled: !!(state.patterns.vowel_teams || state.scopeId === 'step-5-r-controlled' || state.scopeId === 'step-6-full-75'),
+        glued_welded: !!(state.patterns.blends || state.patterns.digraphs),
+        syllabication: state.scopeId === 'step-6-full-75',
+      };
+    }
+
+    function renderElkoninActiveFiltersBadge() {
+      const badge = document.getElementById('elkonin-active-filters');
+      if (!badge) return;
+      const active = Object.entries(PATTERN_LABELS)
+        .filter(([k]) => k !== 'cvc_advanced_rules' && state.patterns[k])
+        .map(([, label]) => label.split(' (')[0]);
+      badge.textContent = active.length ? active.join(' • ') : 'CVC Only';
+    }
+
+    function applyScopeSequence(scopeId) {
+      const step = SCOPE_SEQUENCE.find((s) => s.id === scopeId) || SCOPE_SEQUENCE[0];
+      state.scopeId = step.id;
+      localStorage.setItem(STORAGE_KEYS.scope, step.id);
+
+      state.patterns = { ...DEFAULT_PATTERNS, ...step.patterns };
+      savePatterns();
+
+      syncElkoninTypesFromPatterns();
+
+      const allowedSet = new Set(step.phonogramGlyphs.map((g) => g.toLowerCase()));
+      state.phonograms.forEach((p) => {
+        p.enabled = allowedSet.has(p.glyph.toLowerCase());
+      });
+      savePhonograms();
+
+      PHONEME_HOP_WORDS = buildPhonemeHopWords();
+      state.elkoninWord = generateNewElkoninWord();
+      document.getElementById('elkonin-word-input').value = state.elkoninWord;
+
+      renderScopeSequenceSelect();
+      renderPatternToggles();
+      renderElkoninActiveFiltersBadge();
+      renderElkoninChips();
+      renderElkoninBoxes();
+      renderPhonogramGrid();
+      renderMovementStage();
+      renderAwarenessStage();
+      showToast(`Applied ${step.label}.`, 'success');
+    }
+
+    function renderPatternToggles() {
+      const container = document.getElementById('pattern-toggles');
+      container.innerHTML = '';
+      Object.entries(PATTERN_LABELS).forEach(([key, label]) => {
+        const active = !!state.patterns[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200';
+        btn.textContent = `${active ? '✓ ' : '+ '}${label}`;
+        btn.addEventListener('click', () => {
+          state.patterns[key] = !state.patterns[key];
+          savePatterns();
+          syncElkoninTypesFromPatterns();
+          renderPatternToggles();
+          renderElkoninActiveFiltersBadge();
+          renderElkoninChips();
+          renderElkoninBoxes();
+          renderMovementStage();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function applyPrefsToUI() {
+      const hc = document.getElementById('global-high-contrast');
+      hc.checked = state.prefs.highContrast;
+      document.body.classList.toggle('bg-black', state.prefs.highContrast);
+      document.body.classList.toggle('text-white', state.prefs.highContrast);
+    }
+    // Build Phoneme Hop pool dynamically from the expanded WORD_BANK filtered by scope/patterns
+    function buildPhonemeHopWords() {
+      const entries = [];
+      const addList = (words, pattern) => {
+        words.forEach((word) => {
+          const phonemes = segmentIntoPhonograms(word);
+          if (phonemes.length >= 2) entries.push({ word, phonemes, pattern });
+        });
+      };
+      if (state.patterns.cvc) addList(WORD_BANK.cvc.sense, 'cvc');
+      if (state.patterns.digraphs) addList(WORD_BANK.digraphs.sense, 'digraphs');
+      if (state.patterns.blends) addList(WORD_BANK.blends.sense, 'blends');
+      if (state.patterns.soft_c) addList(WORD_BANK.soft_c.sense, 'soft_c');
+      if (state.patterns.soft_g) addList(WORD_BANK.soft_g.sense, 'soft_g');
+      if (!entries.length) addList(WORD_BANK.cvc.sense, 'cvc');
+      return entries;
+    }
+
+    // ------------------- Tab 1: Decodable Stories -------------------
+    function classifyWordPattern(word) {
+      const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+      if (!clean) return null;
+      if (/(ce|ci|cy|ice|ace|mice|race)/.test(clean)) return 'soft_c';
+      if (/(ge|gi|gy|gem|gym|giant|cage|page)/.test(clean)) return 'soft_g';
+      if (/(ee|ea|ai|ay|oa|ow|oo|igh)/.test(clean)) return 'vowel_teams';
+      if (/[aeiou][bcdfghjklmnpqrstvwxyz]e$/.test(clean)) return 'silent_e';
+      if (/(sh|ch|th|wh|ph|ck)/.test(clean)) return 'digraphs';
+      if (/^(bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sc|sk|sl|sm|sn|sp|st|sw|tr)/.test(clean)) return 'blends';
+      if (clean.length === 3) return 'cvc';
+      return null;
+    }
+
+    // ------------------- Tab 2: Sense / Nonsense Generator -------------------
+    // Exact CVC slot rules for Elkonin Boxes:
+    // - y can act as vowel or consonant
+    // - start: any consonant except q and x
+    // - middle: any vowel (a, e, i, o, u) except y
+    // - end: any consonant except c, h, j, q, r, v, w, y (excludes r to avoid r-controlled vowels)
+    // - if start is c or g, middle must be a, o, or u
+    const ELKONIN_CVC_START = ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'y', 'z'];
+    const ELKONIN_CVC_VOWELS = ['a', 'e', 'i', 'o', 'u'];
+    const ELKONIN_CVC_END = ['b', 'd', 'f', 'g', 'k', 'l', 'm', 'n', 'p', 's', 't', 'x', 'z'];
+
+    function isKnownSenseCvcWord(word) {
+      return WORD_BANK.cvc.sense.includes(word);
+    }
+
+    // Built-in K-1 sense dictionary built from all WORD_BANK.*.sense lists + common decodable words
+    const SENSE_DICTIONARY = new Set([
+      ...WORD_BANK.cvc.sense,
+      ...WORD_BANK.blends.sense,
+      ...WORD_BANK.digraphs.sense,
+      ...WORD_BANK.soft_c.sense,
+      ...WORD_BANK.soft_g.sense,
+      ...WORD_BANK.silent_e.sense,
+      ...WORD_BANK.vowel_teams.sense,
+      'wham', 'puff', 'huff', 'bell', 'hill', 'miss', 'kiss', 'buzz', 'jazz', 'cliff', 'stuff',
+      'ball', 'hall', 'ring', 'sing', 'bank', 'tank', 'rabbit', 'napkin', 'tiger', 'robot',
+      'magnet', 'sunset', 'basket', 'lemon', 'barn', 'fern', 'storm',
+    ].map((w) => w.toLowerCase()));
+
+    function isSenseWord(word) {
+      const clean = (word || '').toLowerCase().replace(/[^a-z]/g, '');
+      return SENSE_DICTIONARY.has(clean);
+    }
+
+    function buildStrictElkoninCvcWord(senseOnly = state.elkoninSenseOnly) {
+      if (senseOnly) {
+        const validSense = WORD_BANK.cvc.sense.filter((w) => {
+          if (w.length !== 3) return false;
+          if (!isSenseWord(w)) return false;
+          const [c1, v, c2] = w.split('');
+          if (!ELKONIN_CVC_START.includes(c1)) return false;
+          if (!ELKONIN_CVC_VOWELS.includes(v)) return false;
+          if (!ELKONIN_CVC_END.includes(c2)) return false;
+          if ((c1 === 'c' || c1 === 'g') && !['a', 'o', 'u'].includes(v)) return false;
+          return true;
+        });
+        if (validSense.length > 0) {
+          return validSense[Math.floor(Math.random() * validSense.length)];
+        }
+      }
+
+      // Allow both sense and nonsense words matching the strict CVC slot rules
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const c1 = ELKONIN_CVC_START[Math.floor(Math.random() * ELKONIN_CVC_START.length)];
+        const vowelPool = (c1 === 'c' || c1 === 'g')
+          ? ELKONIN_CVC_VOWELS.filter((v) => v === 'a' || v === 'o' || v === 'u')
+          : ELKONIN_CVC_VOWELS;
+        const v = vowelPool[Math.floor(Math.random() * vowelPool.length)];
+        const c2 = ELKONIN_CVC_END[Math.floor(Math.random() * ELKONIN_CVC_END.length)];
+        const candidate = `${c1}${v}${c2}`;
+        if (!senseOnly || isSenseWord(candidate)) return candidate;
+      }
+      return 'cat';
+    }
+
+    const CVC_CONSONANTS_START = ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'v', 'w', 'y', 'z'];
+    const CVC_CONSONANTS_END = ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z'];
+    const CVC_VOWELS = ['a', 'e', 'i', 'o', 'u'];
+
+    function buildIndexedCvcWord(allowAdvancedRules = true) {
+      const startPool = CVC_CONSONANTS_START.filter((c) => {
+        if (!allowAdvancedRules && c === 'q') return false;
+        return true;
+      });
+      const c1 = startPool[Math.floor(Math.random() * startPool.length)];
+
+      const vowelPool = CVC_VOWELS.filter((v) => {
+        if (!allowAdvancedRules) return true;
+        if ((c1 === 'c' && !state.patterns.soft_c) || (c1 === 'g' && !state.patterns.soft_g)) {
+          return v !== 'e' && v !== 'i';
+        }
+        return true;
+      });
+      const v = vowelPool[Math.floor(Math.random() * vowelPool.length)];
+
+      const endPool = CVC_CONSONANTS_END.filter((c) => {
+        if (!allowAdvancedRules) return true;
+        if (c === 'c' && !state.patterns.soft_c) return false;
+        if (c === 'g' && !state.patterns.soft_g) return false;
+        return true;
+      });
+      const c2 = endPool[Math.floor(Math.random() * endPool.length)] || 't';
+      const word = `${c1}${v}${c2}`;
+      const isSense = WORD_BANK.cvc.sense.includes(word);
+      return { word, pattern: 'cvc', isSense, checked: false, correct: null };
+    }
+
+    function generateWords() {
+      const enabledPatterns = Object.entries(state.patterns)
+        .filter(([k, on]) => on && k !== 'cvc_advanced_rules')
+        .map(([k]) => k);
+      const poolKeys = enabledPatterns.length > 0 ? enabledPatterns : ['cvc'];
+      const mode = document.getElementById('gen-mode').value;
+      const list = [];
+
+      for (let i = 0; i < 12; i++) {
+        const pat = poolKeys[Math.floor(Math.random() * poolKeys.length)];
+        if (pat === 'cvc' && state.patterns.cvc) {
+          const candidate = buildIndexedCvcWord(!!state.patterns.cvc_advanced_rules);
+          if (mode === 'sense' && !candidate.isSense) {
+            const word = WORD_BANK.cvc.sense[Math.floor(Math.random() * WORD_BANK.cvc.sense.length)];
+            list.push({ word, pattern: 'cvc', isSense: true, checked: false, correct: null });
+          } else if (mode === 'nonsense' && candidate.isSense) {
+            const word = WORD_BANK.cvc.nonsense[Math.floor(Math.random() * WORD_BANK.cvc.nonsense.length)];
+            list.push({ word, pattern: 'cvc', isSense: false, checked: false, correct: null });
+          } else {
+            list.push(candidate);
+          }
+          continue;
+        }
+        const bank = WORD_BANK[pat] || WORD_BANK.cvc;
+        const isSense = mode === 'sense' ? true : mode === 'nonsense' ? false : Math.random() < 0.6;
+        const arr = isSense ? bank.sense : bank.nonsense;
+        const word = arr[Math.floor(Math.random() * arr.length)];
+        list.push({ word, pattern: pat, isSense, checked: false, correct: null });
+      }
+
+      state.genWords = list;
+      setSpotlight(list[0]);
+      renderGeneratorGrid();
+    }
+
+    function setSpotlight(item) {
+      state.spotlight = item;
+      document.getElementById('spotlight-word').textContent = item.word;
+      document.getElementById('spotlight-meta').textContent =
+        `Pattern: ${PATTERN_LABELS[item.pattern] || item.pattern} • Tap Sense or Nonsense`;
+    }
+
+    function renderGeneratorGrid() {
+      const grid = document.getElementById('generator-grid');
+      grid.innerHTML = '';
+      state.genWords.forEach((item) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        let style = 'bg-slate-50 border-slate-200 hover:border-indigo-400';
+        if (item.checked) {
+          style = item.correct
+            ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+            : 'bg-rose-50 border-rose-400 text-rose-950';
+        }
+        card.className = `tactile-btn border-2 rounded-2xl p-4 text-left transition ${style}`;
+        card.innerHTML = `
+          <div class="text-2xl font-extrabold tracking-wide">${item.word}</div>
+          <div class="text-[11px] font-semibold text-slate-500 mt-1">${PATTERN_LABELS[item.pattern]?.split(' ')[0] || item.pattern}</div>
+          ${item.checked ? `<div class="text-xs font-bold mt-1.5 ${item.correct ? 'text-emerald-700' : 'text-rose-700'}">${item.isSense ? 'Sense' : 'Nonsense'}</div>` : ''}
+        `;
+        card.addEventListener('click', () => {
+          setSpotlight(item);
+          speakText(item.word, 0.85);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function judgeSpotlight(guessSense) {
+      if (!state.spotlight) return;
+      const item = state.spotlight;
+      if (!item.checked) {
+        item.checked = true;
+        item.correct = item.isSense === guessSense;
+        state.genChecked += 1;
+        if (item.correct) state.genCorrect += 1;
+        document.getElementById('gen-checked-count').textContent = state.genChecked;
+        document.getElementById('gen-correct-count').textContent = state.genCorrect;
+      }
+      renderGeneratorGrid();
+      showToast(
+        item.isSense === guessSense
+          ? `Nice job! "${item.word}" is ${item.isSense ? 'a real (sense)' : 'a nonsense'} word.`
+          : `"${item.word}" is actually ${item.isSense ? 'a real (sense)' : 'a nonsense'} word.`,
+        item.isSense === guessSense ? 'success' : 'error'
+      );
+    }
+
+    // ------------------- Tab 3: Elkonin Boxes -------------------
+    function getElkoninPresetWords() {
+      const words = [buildStrictElkoninCvcWord(), buildStrictElkoninCvcWord()];
+      if (state.patterns.digraphs) words.push(...ELKONIN_WORD_BANKS.blends_digraphs.slice(0, 4), ...ELKONIN_WORD_BANKS.floss.slice(0, 3));
+      if (state.patterns.blends) words.push('flag', 'stop', 'lamp', 'crust', 'blink');
+      if (state.patterns.silent_e) words.push(...ELKONIN_WORD_BANKS.silent_e.slice(0, 3));
+      if (state.patterns.vowel_teams || state.elkoninTypes.r_controlled) words.push(...ELKONIN_WORD_BANKS.r_controlled.slice(0, 3), 'rain', 'boat', 'tree');
+      if (state.patterns.soft_c) words.push('cent', 'ice', 'city');
+      if (state.patterns.soft_g) words.push('gem', 'cage', 'giant');
+      if (state.elkoninTypes.syllabication) words.push(...ELKONIN_WORD_BANKS.syllabication.slice(0, 3));
+      return [...new Set(words)];
+    }
+
+    function generateNewElkoninWord() {
+      const activePools = ['cvc'];
+      if (state.patterns.digraphs) activePools.push('digraphs', 'floss');
+      if (state.patterns.blends) activePools.push('blends');
+      if (state.patterns.silent_e) activePools.push('silent_e');
+      if (state.patterns.soft_c) activePools.push('soft_c');
+      if (state.patterns.soft_g) activePools.push('soft_g');
+      if (state.patterns.vowel_teams) activePools.push('vowel_teams', 'r_controlled');
+      if (state.elkoninTypes.syllabication) activePools.push('syllabication');
+
+      const pick = activePools[Math.floor(Math.random() * activePools.length)];
+      let candidate = 'cat';
+      if (pick === 'cvc') candidate = buildStrictElkoninCvcWord(state.elkoninSenseOnly);
+      else if (pick === 'floss') candidate = ELKONIN_WORD_BANKS.floss[Math.floor(Math.random() * ELKONIN_WORD_BANKS.floss.length)];
+      else if (pick === 'r_controlled') candidate = ELKONIN_WORD_BANKS.r_controlled[Math.floor(Math.random() * ELKONIN_WORD_BANKS.r_controlled.length)];
+      else if (pick === 'syllabication') candidate = ELKONIN_WORD_BANKS.syllabication[Math.floor(Math.random() * ELKONIN_WORD_BANKS.syllabication.length)];
+      else {
+        const bank = WORD_BANK[pick];
+        if (!bank) candidate = buildStrictElkoninCvcWord(state.elkoninSenseOnly);
+        else {
+          const list = state.elkoninSenseOnly ? bank.sense : [...bank.sense, ...bank.nonsense];
+          candidate = list[Math.floor(Math.random() * list.length)];
+        }
+      }
+
+      if (state.elkoninSenseOnly && !isSenseWord(candidate)) {
+        const dictArr = [...SENSE_DICTIONARY];
+        return dictArr[Math.floor(Math.random() * dictArr.length)];
+      }
+      return candidate;
+    }
+
+    function renderElkoninChips() {
+      const wrap = document.getElementById('elkonin-chips');
+      if (!wrap) return;
+      const presets = getElkoninPresetWords()
+        .filter((w) => !state.elkoninSenseOnly || isSenseWord(w))
+        .slice(0, 8);
+      wrap.innerHTML = '';
+      presets.forEach((word) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'elkonin-chip text-xs font-bold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 px-3 py-1.5 rounded-lg';
+        btn.dataset.word = word;
+        btn.textContent = word;
+        btn.addEventListener('click', () => {
+          state.elkoninWord = word;
+          document.getElementById('elkonin-word-input').value = word;
+          renderElkoninBoxes();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    // Sound-based Elkonin segmentation: each box represents one phoneme/sound unit, not raw letters.
+    function segmentIntoPhonograms(word) {
+      const clean = (word || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (!clean) return ['s', 'a', 't'];
+
+      const allowDigraphs = !!state.patterns.digraphs;
+      const allowVowelTeams = !!state.patterns.vowel_teams;
+      const allowRControlled = !!(state.patterns.vowel_teams || state.elkoninTypes.r_controlled);
+      const allowFloss = !!(state.patterns.digraphs || state.elkoninTypes.floss);
+      const allowWelded = !!(state.patterns.blends || state.patterns.digraphs || state.elkoninTypes.glued_welded);
+      const allowSyllables = !!state.elkoninTypes.syllabication;
+
+      const anySoundRulesEnabled = allowDigraphs || allowVowelTeams || allowRControlled || allowFloss || allowWelded || allowSyllables;
+      if (!anySoundRulesEnabled && clean.length === 3) {
+        return clean.split('');
+      }
+
+      const soundUnits = [];
+      if (allowSyllables) {
+        soundUnits.push('rab', 'bit', 'nap', 'kin', 'ti', 'ger', 'ro', 'bot', 'mag', 'net', 'sun', 'set', 'bas', 'ket', 'lem', 'on');
+      }
+      if (allowDigraphs) {
+        soundUnits.push('dge', 'tch', 'igh', 'eigh', 'sh', 'ch', 'th', 'wh', 'ph', 'ck', 'ng', 'nk', 'qu', 'kn', 'gn', 'wr');
+      }
+      if (allowVowelTeams) {
+        soundUnits.push('ough', 'ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'oo', 'oi', 'oy', 'ui', 'au', 'aw', 'eu', 'ew', 'ey', 'ie', 'ei', 'oe', 'ue');
+      }
+      if (allowRControlled) {
+        soundUnits.push('ear', 'wor', 'air', 'are', 'ere', 'our', 'ar', 'er', 'ir', 'ur', 'or');
+      }
+      if (allowWelded) {
+        soundUnits.push('all', 'ank', 'ing', 'ang', 'ong', 'ung', 'am', 'an');
+      }
+      if (allowFloss) {
+        soundUnits.push('ff', 'll', 'ss', 'zz');
+      }
+
+      const sortedUnits = [...new Set(soundUnits)].sort((a, b) => b.length - a.length);
+
+      const chunks = [];
+      let i = 0;
+      while (i < clean.length) {
+        // Silent-E stays attached to its consonant/vowel tail only when Silent E is taught and word ends in CVCe
+        if (state.patterns.silent_e && i === clean.length - 1 && clean[i] === 'e' && clean.length >= 4 && chunks.length >= 2) {
+          chunks[chunks.length - 1] = `${chunks[chunks.length - 1]}e`;
+          break;
+        }
+
+        let matched = null;
+        for (const unit of sortedUnits) {
+          if (clean.startsWith(unit, i)) {
+            // Avoid merging welded rime like "all" if it's the entire 3-letter word and user is in CVC mode
+            if (unit.length === clean.length && clean.length === 3 && !allowSyllables) continue;
+            // In onset-rime / CVC-style words like "wham", keep onset digraph ("wh") separate from welded rime ("am")
+            if (i === 1 && chunks.length === 1 && ['sh', 'ch', 'th', 'wh', 'ph', 'qu', 'kn', 'gn', 'wr'].includes(chunks[0]) && ['am', 'an', 'all'].includes(unit) && clean.length === i + unit.length) {
+              continue;
+            }
+            matched = unit;
+            break;
+          }
+        }
+        if (matched) {
+          chunks.push(matched);
+          i += matched.length;
+        } else {
+          chunks.push(clean[i]);
+          i += 1;
+        }
+      }
+      return chunks;
+    }
+
+    // Build candidate pool for spinning a single Elkonin box (word ladder style)
+    function getSpinCandidatesForBox(chunks, idx, currentChunk) {
+      const cleanWord = (state.elkoninWord || '').toLowerCase().replace(/[^a-z]/g, '');
+      const isCvc = chunks.length === 3 && cleanWord.length === 3;
+
+      let pool = [];
+      if (isCvc) {
+        if (idx === 0) {
+          pool = [...ELKONIN_CVC_START];
+          const mid = chunks[1];
+          if (state.patterns.cvc_advanced_rules && ['e', 'i'].includes(mid)) {
+            pool = pool.filter((c) => c !== 'c' && c !== 'g');
+          }
+        } else if (idx === 1) {
+          const start = chunks[0];
+          pool = (state.patterns.cvc_advanced_rules && (start === 'c' || start === 'g'))
+            ? ['a', 'o', 'u']
+            : [...ELKONIN_CVC_VOWELS];
+        } else {
+          pool = [...ELKONIN_CVC_END];
+        }
+      } else {
+        const isVowelChunk = ['a', 'e', 'i', 'o', 'u', 'ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'oo', 'oi', 'oy', 'ui', 'au', 'aw', 'eu', 'ew', 'ey', 'ie', 'igh', 'eigh', 'ei', 'oe', 'ue'].includes(currentChunk);
+        const enabledGlyphs = state.phonograms
+          .filter((p) => p.enabled)
+          .map((p) => p.glyph.toLowerCase());
+        pool = isVowelChunk
+          ? enabledGlyphs.filter((g) => ['a', 'e', 'i', 'o', 'u', 'y', 'ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'oo', 'oi', 'oy', 'igh', 'ar', 'er', 'ir', 'or', 'ur'].includes(g))
+          : enabledGlyphs.filter((g) => !['a', 'e', 'i', 'o', 'u'].includes(g));
+        if (!pool.includes(currentChunk)) pool.unshift(currentChunk);
+      }
+
+      const unique = [...new Set(pool.filter(Boolean))];
+      if (unique.length <= 1) return unique;
+
+      // Prefer candidates that form a real sense word when Sense Only is toggled on
+      if (state.elkoninSenseOnly) {
+        const senseCandidates = unique.filter((cand) => {
+          const nextChunks = [...chunks];
+          nextChunks[idx] = cand;
+          return isSenseWord(nextChunks.join(''));
+        });
+        if (senseCandidates.length > 0) {
+          return senseCandidates.includes(currentChunk) ? senseCandidates : [currentChunk, ...senseCandidates];
+        }
+      }
+      return unique;
+    }
+
+    function spinElkoninBox(idx) {
+      const chunks = segmentIntoPhonograms(state.elkoninWord);
+      if (!chunks[idx]) return;
+      const current = chunks[idx];
+      const candidates = getSpinCandidatesForBox(chunks, idx, current);
+      if (candidates.length === 0) return;
+
+      const curPos = candidates.indexOf(current);
+      const nextChunk = candidates[(curPos + 1) % candidates.length];
+      chunks[idx] = nextChunk;
+
+      const nextWord = chunks.join('');
+      state.elkoninWord = nextWord;
+      const input = document.getElementById('elkonin-word-input');
+      if (input) input.value = nextWord;
+
+      renderElkoninBoxes(idx, false);
+      const phono = state.phonograms.find((p) => p.glyph.toLowerCase() === nextChunk) || { id: nextChunk, glyph: nextChunk };
+      playPhonogramSound(phono, state.elkoninVowelSlot);
+    }
+
+    function renderElkoninBoxes(activeIndex = -1, blended = false) {
+      const container = document.getElementById('elkonin-boxes');
+      const reveal = document.getElementById('elkonin-reveal-letters').checked;
+      const chunks = segmentIntoPhonograms(state.elkoninWord);
+      const wordPat = classifyWordPattern(state.elkoninWord);
+      const isUntaught = wordPat && !state.patterns[wordPat];
+      container.innerHTML = '';
+
+      if (isUntaught) {
+        const warn = document.createElement('div');
+        warn.className = 'w-full text-center text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2 mb-2';
+        warn.textContent = `Note: "${state.elkoninWord}" uses ${PATTERN_LABELS[wordPat] || wordPat}, which is currently marked Untaught.`;
+        container.appendChild(warn);
+      }
+
+      chunks.forEach((chunk, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col items-center gap-2';
+
+        const box = document.createElement('button');
+        box.type = 'button';
+        const isActive = idx === activeIndex;
+        box.className = `tactile-btn w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 flex flex-col items-center justify-center transition ${
+          blended
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-950 glow-success'
+            : isActive
+            ? 'bg-amber-100 border-amber-500 text-slate-950 scale-105 shadow-md'
+            : 'bg-white border-slate-800 text-slate-900 hover:border-indigo-500'
+        }`;
+        box.innerHTML = `
+          <span class="text-3xl sm:text-4xl font-extrabold tracking-wide">${reveal ? chunk : '•'}</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-1">Box ${idx + 1}</span>
+        `;
+        box.addEventListener('click', async () => {
+          renderElkoninBoxes(idx, false);
+          const phono = state.phonograms.find((p) => p.glyph.toLowerCase() === chunk) || { id: chunk, glyph: chunk };
+          await playPhonogramSound(phono, state.elkoninVowelSlot);
+        });
+
+        const spinBtn = document.createElement('button');
+        spinBtn.type = 'button';
+        spinBtn.className = 'tactile-btn inline-flex items-center gap-1 text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg';
+        spinBtn.title = `Spin Box ${idx + 1} for word ladder`;
+        spinBtn.innerHTML = `<span>Spin ${idx + 1}</span><span aria-hidden="true">↻</span>`;
+        spinBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          spinElkoninBox(idx);
+        });
+
+        wrapper.appendChild(box);
+        wrapper.appendChild(spinBtn);
+        container.appendChild(wrapper);
+      });
+    }
+
+    async function segmentElkoninSequence() {
+      const chunks = segmentIntoPhonograms(state.elkoninWord);
+      for (let i = 0; i < chunks.length; i++) {
+        renderElkoninBoxes(i, false);
+        const phono = state.phonograms.find((p) => p.glyph.toLowerCase() === chunks[i]) || { id: chunks[i], glyph: chunks[i] };
+        await playPhonogramSound(phono, state.elkoninVowelSlot);
+        await new Promise((r) => setTimeout(r, 520));
+      }
+      renderElkoninBoxes(-1, false);
+    }
+
+    // ------------------- Tab 4: Falling Phonogram Sound Match -------------------
+    function getFallingPool() {
+      const enabledOnly = document.getElementById('falling-enabled-only').checked;
+      const syncTypes = document.getElementById('falling-pattern-sync')?.checked;
+      let pool = enabledOnly ? state.phonograms.filter((p) => p.enabled) : [...state.phonograms];
+
+      if (syncTypes) {
+        const allowedGlyphs = new Set(['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z', 'a', 'e', 'i', 'o', 'u']);
+        if (state.elkoninTypes.blends_digraphs) {
+          ['sh', 'ch', 'th', 'wh', 'ph', 'ck', 'ng', 'nk'].forEach((g) => allowedGlyphs.add(g));
+        }
+        if (state.elkoninTypes.floss) {
+          ['f', 'l', 's', 'z', 'ck'].forEach((g) => allowedGlyphs.add(g));
+        }
+        if (state.elkoninTypes.silent_e) {
+          ['a', 'e', 'i', 'o', 'u', 'c', 'g'].forEach((g) => allowedGlyphs.add(g));
+        }
+        if (state.elkoninTypes.r_controlled) {
+          ['ar', 'er', 'ir', 'or', 'ur', 'ear', 'air', 'are'].forEach((g) => allowedGlyphs.add(g));
+        }
+        if (state.elkoninTypes.glued_welded) {
+          ['a', 'ng', 'nk', 'm', 'n', 'l'].forEach((g) => allowedGlyphs.add(g));
+        }
+        const synced = pool.filter((p) => allowedGlyphs.has(p.glyph.toLowerCase()));
+        if (synced.length >= 3) pool = synced;
+      }
+      return pool.length >= 3 ? pool : state.phonograms;
+    }
+
+    function clearFallingArena() {
+      if (state.falling.spawnTimer) {
+        clearTimeout(state.falling.spawnTimer);
+        state.falling.spawnTimer = null;
+      }
+      state.falling.activeTiles = [];
+      const arena = document.getElementById('falling-arena');
+      if (!arena) return;
+      arena.querySelectorAll('.falling-tile').forEach((el) => el.remove());
+    }
+
+    function setFallingFeedback(text, tone = 'info') {
+      const fb = document.getElementById('falling-feedback');
+      if (!fb) return;
+      fb.textContent = text;
+      fb.className = `absolute top-3 left-1/2 -translate-x-1/2 z-20 text-xs font-extrabold px-3.5 py-1.5 rounded-full border shadow ${
+        tone === 'success'
+          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+          : tone === 'error'
+          ? 'bg-rose-100 text-rose-900 border-rose-300'
+          : 'bg-white/90 text-slate-900 border-slate-200'
+      }`;
+      fb.classList.remove('hidden');
+    }
+
+    function stopFallingGame(showSummary = true) {
+      state.falling.running = false;
+      clearFallingArena();
+      const ph = document.getElementById('falling-placeholder');
+      if (ph) ph.classList.remove('hidden');
+      document.getElementById('falling-target-source').textContent = 'Stopped';
+      if (showSummary) showToast(`Round finished! Score: ${state.falling.score}`, 'info');
+    }
+
+    async function spawnFallingWave() {
+      if (!state.falling.running) return;
+      clearFallingArena();
+
+      const arena = document.getElementById('falling-arena');
+      const count = Number(document.getElementById('falling-choice-count')?.value || 4);
+      const duration = Number(document.getElementById('falling-speed')?.value || 6.5);
+      const slot = document.getElementById('falling-vowel-slot')?.value || state.fallingVowelSlot || 'short';
+      state.fallingVowelSlot = slot;
+
+      const pool = [...getFallingPool()].sort(() => Math.random() - 0.5);
+      const choices = pool.slice(0, Math.min(count, pool.length));
+      if (!choices.length) return;
+
+      const target = choices[Math.floor(Math.random() * choices.length)];
+      state.falling.target = target;
+      state.falling.targetSlot = slot;
+
+      const exactAudio = await resolveExactSlotAudioUrl(target, slot);
+      document.getElementById('falling-target-source').textContent = exactAudio.url
+        ? `Studio (${slot})`
+        : `TTS (${slot})`;
+
+      const arenaHeight = arena.clientHeight || 440;
+      const fallDistance = Math.max(240, arenaHeight - 104);
+      const laneWidthPct = 100 / choices.length;
+
+      choices.forEach((phono, idx) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'falling-tile tactile-btn absolute top-0 w-24 sm:w-28 h-24 sm:h-28 rounded-2xl bg-white border-4 border-slate-900 shadow-xl flex flex-col items-center justify-center cursor-pointer hover:border-indigo-500';
+        tile.style.left = `calc(${idx * laneWidthPct}% + ${laneWidthPct / 2}% - 3rem)`;
+        tile.style.setProperty('--fall-distance', `${fallDistance}px`);
+        tile.style.setProperty('--fall-duration', `${duration}s`);
+        tile.innerHTML = `<span class="text-4xl sm:text-5xl font-black text-slate-900">${phono.glyph}</span>`;
+
+        tile.addEventListener('click', () => {
+          if (!state.falling.running) return;
+          if (phono.id === target.id) {
+            state.falling.score += 10;
+            state.falling.streak += 1;
+            document.getElementById('falling-score').textContent = state.falling.score;
+            document.getElementById('falling-streak').textContent = state.falling.streak;
+            setFallingFeedback(`Matched "${phono.glyph}"!`, 'success');
+            clearFallingArena();
+            state.falling.spawnTimer = setTimeout(spawnFallingWave, 650);
+          } else {
+            state.falling.streak = 0;
+            document.getElementById('falling-streak').textContent = '0';
+            setFallingFeedback(`Try again — listen for the target sound`, 'error');
+            playPhonogramSound(target, slot, true);
+          }
+        });
+
+        arena.appendChild(tile);
+        state.falling.activeTiles.push(tile);
+      });
+
+      await playPhonogramSound(target, slot, true);
+
+      state.falling.spawnTimer = setTimeout(() => {
+        if (!state.falling.running) return;
+        state.falling.streak = 0;
+        document.getElementById('falling-streak').textContent = '0';
+        setFallingFeedback(`Missed "${target.glyph}" — next wave!`, 'error');
+        spawnFallingWave();
+      }, duration * 1000 + 350);
+    }
+
+    function startFallingGame() {
+      state.falling.running = true;
+      state.falling.score = 0;
+      state.falling.streak = 0;
+      document.getElementById('falling-score').textContent = '0';
+      document.getElementById('falling-streak').textContent = '0';
+      const ph = document.getElementById('falling-placeholder');
+      if (ph) ph.classList.add('hidden');
+      spawnFallingWave();
+    }
+
+    function renderScopeSequenceSelect() {
+      const sel = document.getElementById('scope-sequence-select');
+      const summary = document.getElementById('scope-sequence-summary');
+      if (!sel) return;
+      sel.innerHTML = '';
+      SCOPE_SEQUENCE.forEach((step) => {
+        const opt = document.createElement('option');
+        opt.value = step.id;
+        opt.textContent = step.label;
+        opt.selected = step.id === state.scopeId;
+        sel.appendChild(opt);
+      });
+      const current = SCOPE_SEQUENCE.find((s) => s.id === state.scopeId) || SCOPE_SEQUENCE[0];
+      if (summary) summary.textContent = current.description;
+    }
+
+    function renderStudioCategoryPills() {
+      const wrap = document.getElementById('studio-category-pills');
+      if (!wrap) return;
+      const cats = ['all', 'vowels', 'consonants', 'multi-letter', 'r-controlled'];
+      wrap.innerHTML = '';
+      cats.forEach((cat) => {
+        const active = state.studioCategory === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          state.studioCategory = cat;
+          renderStudioCategoryPills();
+          renderPhonogramGrid();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    async function toggleRecordPhonogram(phono, slotId, slotLabel) {
+      const prevScrollY = window.scrollY;
+      const key = getSlotAudioKey(phono, slotId);
+
+      if (state.recorder.mediaRecorder && state.recorder.recordingKey === key) {
+        state.recorder.mediaRecorder.stop();
+        return;
+      }
+      if (state.recorder.mediaRecorder) {
+        state.recorder.mediaRecorder.stop();
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast('Microphone recording is not supported in this browser.', 'error');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+          state.recorder = { mediaRecorder: null, chunks: [], recordingKey: null, recordingLabel: '' };
+          if (blob.size > 0) {
+            await saveAudioBlob(key, blob);
+            showToast(`Saved "${slotLabel}" recording for "${phono.glyph}".`, 'success');
+          }
+          await renderPhonogramGrid();
+          window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+        };
+        state.recorder = { mediaRecorder: recorder, chunks, recordingKey: key, recordingLabel: slotLabel };
+        recorder.start();
+        showToast(`Recording "${slotLabel}" for "${phono.glyph}"...`, 'info');
+        await renderPhonogramGrid();
+        window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+      } catch (err) {
+        showToast('Microphone permission denied or unavailable.', 'error');
+      }
+    }
+
+    // ------------------- Tab 8: Projector Games (Static) -------------------
+    function getAlphabetPhonograms() {
+      const letters = state.phonograms.filter((p) => /^[a-z]$/i.test(p.glyph));
+      return letters.length >= 5 ? letters : state.phonograms;
+    }
+
+    function pickRandomCvcTrio() {
+      const shortVowels = [
+        ...PROJECTOR_WORD_BANK.shortA,
+        ...PROJECTOR_WORD_BANK.shortE,
+        ...PROJECTOR_WORD_BANK.shortI,
+        ...PROJECTOR_WORD_BANK.shortO,
+        ...PROJECTOR_WORD_BANK.shortU,
+      ];
+      const blends = [
+        ...PROJECTOR_WORD_BANK.lBlends,
+        ...PROJECTOR_WORD_BANK.rBlends,
+        ...PROJECTOR_WORD_BANK.sBlends,
+        ...PROJECTOR_WORD_BANK.endingBlends,
+        ...PROJECTOR_WORD_BANK.mixedBlends,
+      ];
+      const digraphs = [
+        ...PROJECTOR_WORD_BANK.shDigraphs,
+        ...PROJECTOR_WORD_BANK.chDigraphs,
+        ...PROJECTOR_WORD_BANK.thDigraphs,
+        ...PROJECTOR_WORD_BANK.whDigraphs,
+        ...PROJECTOR_WORD_BANK.ckDigraphs,
+      ];
+
+      const pool = [...shortVowels];
+      if (state.patterns.blends) pool.push(...blends);
+      if (state.patterns.digraphs) pool.push(...digraphs);
+
+      const filtered = state.elkoninSenseOnly
+        ? pool.filter((w) => isSenseWord(w) || shortVowels.includes(w) || blends.includes(w) || digraphs.includes(w))
+        : pool;
+      const source = filtered.length >= 3 ? filtered : [...shortVowels, ...blends, ...digraphs];
+      return [...new Set(source)].sort(() => Math.random() - 0.5).slice(0, 3);
+    }
+
+    async function refreshProjectorPrompt(skipSound = false) {
+      const proj = state.projector;
+      const g = proj.game;
+
+      if (g === 'letter-wall') {
+        const pool = [...getAlphabetPhonograms()].sort(() => Math.random() - 0.5);
+        const count = Math.min(8, Math.max(5, proj.letterCount || 6));
+        proj.letters = pool.slice(0, count);
+      } else if (g === 'cvc-trio') {
+        proj.cvcWords = pickRandomCvcTrio();
+      } else if (g === 'sound-cue') {
+        const enabled = state.phonograms.filter((p) => p.enabled);
+        const pool = (enabled.length >= 4 ? enabled : state.phonograms).slice().sort(() => Math.random() - 0.5);
+        const choices = pool.slice(0, 4);
+        const studioMatches = [];
+        for (const phono of choices) {
+          const exact = await resolveExactSlotAudioUrl(phono, proj.vowelSlot);
+          if (exact.url) studioMatches.push({ phono, slotId: exact.slotId });
+        }
+        const picked = studioMatches.length > 0
+          ? studioMatches[Math.floor(Math.random() * studioMatches.length)]
+          : { phono: choices[0], slotId: proj.vowelSlot };
+        proj.soundChoices = choices;
+        proj.soundTargetId = picked.phono.id;
+        proj.soundTargetSlot = picked.slotId;
+        proj.soundRevealed = false;
+        if (!skipSound && proj.autoPlaySound) {
+          await playPhonogramSound(picked.phono, picked.slotId, true);
+        }
+      } else if (g === 'tap-counts') {
+        const allWords = [
+          ...PROJECTOR_WORD_BANK.shortA,
+          ...PROJECTOR_WORD_BANK.shortE,
+          ...PROJECTOR_WORD_BANK.shortI,
+          ...PROJECTOR_WORD_BANK.shortO,
+          ...PROJECTOR_WORD_BANK.shortU,
+          ...PROJECTOR_WORD_BANK.lBlends,
+          ...PROJECTOR_WORD_BANK.rBlends,
+          ...PROJECTOR_WORD_BANK.sBlends,
+          ...PROJECTOR_WORD_BANK.endingBlends,
+          ...PROJECTOR_WORD_BANK.mixedBlends,
+          ...PROJECTOR_WORD_BANK.shDigraphs,
+          ...PROJECTOR_WORD_BANK.chDigraphs,
+          ...PROJECTOR_WORD_BANK.thDigraphs,
+          ...PROJECTOR_WORD_BANK.whDigraphs,
+          ...PROJECTOR_WORD_BANK.ckDigraphs,
+        ];
+        const word = allWords[Math.floor(Math.random() * allWords.length)];
+        const count = Math.max(2, Math.min(6, segmentIntoPhonograms(word).length));
+        proj.tapTarget = { word, count };
+      } else if (g === 'rhyme-wall') {
+        const sets = [
+          { words: ['cat', 'hat', 'sun'], hint: 'Point to the two rhyming words (or call out the odd one)' },
+          { words: ['pig', 'dog', 'wig'], hint: 'Two words end with -ig' },
+          { words: ['ship', 'trip', 'map'], hint: 'Two words end with -ip' },
+          { words: ['bell', 'shell', 'cup'], hint: 'Two words end with -ell' },
+          { words: ['boat', 'coat', 'fish'], hint: 'Two words end with -oat' },
+          { words: ['flag', 'drag', 'drum'], hint: 'Two words end with -ag' },
+          { words: ['duck', 'truck', 'crab'], hint: 'Two words end with -uck' },
+          { words: ['ring', 'sing', 'lamp'], hint: 'Two words end with -ing' },
+          { words: ['stop', 'drop', 'swim'], hint: 'Two words end with -op' },
+          { words: ['hand', 'band', 'desk'], hint: 'Two words end with -and' },
+          { words: ['nest', 'west', 'gift'], hint: 'Two words end with -est' },
+          { words: ['snack', 'stack', 'chip'], hint: 'Two words end with -ack' },
+        ];
+        const picked = sets[Math.floor(Math.random() * sets.length)];
+        const shuffledWords = [...picked.words].sort(() => Math.random() - 0.5);
+        proj.rhymeSet = { words: shuffledWords, hint: picked.hint };
+      }
+
+      renderProjectorStage();
+    }
+
+    function updateProjectorNavUI() {
+      document.querySelectorAll('.proj-game-btn').forEach((btn) => {
+        const active = btn.dataset.proj === state.projector.game;
+        btn.className = active
+          ? 'proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'proj-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300';
+        const sub = btn.querySelector('div:first-child');
+        const desc = btn.querySelector('div:last-child');
+        if (sub) sub.className = active ? 'text-[11px] font-bold uppercase tracking-wider opacity-80' : 'text-[11px] font-bold uppercase tracking-wider text-indigo-600';
+        if (desc) desc.className = active ? 'text-xs opacity-90 mt-0.5' : 'text-xs text-slate-500 mt-0.5';
+      });
+    }
+
+    function renderProjectorStage() {
+      updateProjectorNavUI();
+      const proj = state.projector;
+      const stage = document.getElementById('projector-stage');
+
+      if (proj.game === 'letter-wall') {
+        if (!proj.letters.length) {
+          proj.letters = [...getAlphabetPhonograms()].sort(() => Math.random() - 0.5).slice(0, proj.letterCount);
+        }
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Static Board • No Clicking Needed</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Call out a sound or swat a letter (${proj.letters.length} letters)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              ${[5, 6, 7, 8].map((n) => `
+                <button type="button" data-count="${n}" class="proj-count-btn px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+                  proj.letterCount === n ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                }">${n} Letters</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            ${proj.letters.map((p) => `
+              <div class="rounded-3xl bg-white text-slate-950 border-4 border-amber-300 py-8 sm:py-10 flex flex-col items-center justify-center shadow-xl select-none">
+                <span class="text-6xl sm:text-8xl font-black tracking-tight">${p.glyph}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        stage.querySelectorAll('.proj-count-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            proj.letterCount = Number(btn.dataset.count);
+            refreshProjectorPrompt(true);
+          });
+        });
+        return;
+      }
+
+      if (proj.game === 'cvc-trio') {
+        if (proj.cvcWords.length !== 3) proj.cvcWords = pickRandomCvcTrio();
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">Static Board • 3 CVC Words</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Blend each word aloud or point to the matching word</h3>
+            </div>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">
+              ${state.elkoninSenseOnly ? 'Sense Only' : 'Sense + Nonsense'}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            ${proj.cvcWords.map((word, i) => `
+              <div class="rounded-3xl bg-white text-slate-950 border-4 border-emerald-400 py-10 sm:py-14 flex flex-col items-center justify-center shadow-xl select-none">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-2">Word ${i + 1}</span>
+                <span class="text-6xl sm:text-7xl font-black tracking-wider">${word}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (proj.game === 'sound-cue') {
+        const target = state.phonograms.find((p) => p.id === proj.soundTargetId) || proj.soundChoices[0];
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-sky-300">Falling-Style Sound Cue • Auto-Played</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Listen to the sound — student points to the wall match</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-proj-replay" type="button" class="tactile-btn bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl">
+                Play Sound Again
+              </button>
+              <button id="btn-proj-reveal" type="button" class="tactile-btn bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">
+                ${proj.soundRevealed ? 'Hide Answer' : 'Show Answer'}
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            ${proj.soundChoices.map((p) => {
+              const isAnswer = proj.soundRevealed && target && p.id === target.id;
+              return `
+                <div class="rounded-3xl py-9 sm:py-12 flex flex-col items-center justify-center border-4 select-none ${
+                  isAnswer ? 'bg-emerald-400 text-slate-950 border-white scale-105 shadow-2xl' : 'bg-white text-slate-950 border-sky-300 shadow-xl'
+                }">
+                  <span class="text-6xl sm:text-7xl font-black">${p.glyph}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        document.getElementById('btn-proj-replay')?.addEventListener('click', () => {
+          if (target) playPhonogramSound(target, proj.soundTargetSlot || proj.vowelSlot, true);
+        });
+        document.getElementById('btn-proj-reveal')?.addEventListener('click', () => {
+          proj.soundRevealed = !proj.soundRevealed;
+          renderProjectorStage();
+        });
+        return;
+      }
+
+      if (proj.game === 'tap-counts') {
+        const t = proj.tapTarget;
+        stage.innerHTML = `
+          <div class="text-center space-y-4">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Static Movement Target</div>
+            <div class="text-7xl sm:text-9xl font-black tracking-wider text-white">${t.word}</div>
+            <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-amber-400 text-slate-950 text-2xl sm:text-3xl font-black">
+              Hop / Tap ${t.count} Times!
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (proj.game === 'rhyme-wall') {
+        const r = proj.rhymeSet;
+        stage.innerHTML = `
+          <div class="text-center space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-fuchsia-300">Group Oral Prompt</div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold">${r.hint}</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+            ${r.words.map((w) => `
+              <div class="rounded-3xl bg-white text-slate-950 border-4 border-fuchsia-300 py-10 flex items-center justify-center shadow-xl select-none">
+                <span class="text-6xl sm:text-7xl font-black">${w}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    async function renderPhonogramGrid() {
+      const grid = document.getElementById('phonogram-grid');
+      const prevScrollY = window.scrollY;
+      const query = state.studioSearch.trim().toLowerCase();
+      const filtered = state.phonograms.filter((p) => {
+        const catOk = state.studioCategory === 'all' || p.category === state.studioCategory;
+        const qOk = !query || p.glyph.toLowerCase().includes(query) || (p.hint || '').toLowerCase().includes(query);
+        return catOk && qOk;
+      });
+
+      grid.innerHTML = '';
+      for (const phono of filtered) {
+        const isVowel = isVowelPhonogram(phono);
+        const slots = getPhonogramSlots(phono);
+        const slotStates = [];
+        for (const s of slots) {
+          const key = getSlotAudioKey(phono, s.id);
+          const hasAudio = !!(await getAudioUrl(key));
+          slotStates.push({ ...s, key, hasAudio, isRecording: state.recorder.recordingKey === key });
+        }
+
+        const card = document.createElement('div');
+        card.className = `border rounded-2xl p-4 flex flex-col justify-between gap-3 ${
+          phono.enabled ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-200/70 opacity-75'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-3xl font-extrabold text-slate-900">${phono.glyph}</span>
+                ${isVowel ? '<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Vowel</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${phono.hint || phono.category}</div>
+            </div>
+            <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" class="phono-enable rounded accent-indigo-600" ${phono.enabled ? 'checked' : ''} />
+              <span>On</span>
+            </label>
+          </div>
+          <div class="space-y-1.5">
+            ${slotStates.map((s) => `
+              <div class="flex flex-wrap items-center justify-between gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5">
+                <span class="text-[11px] font-bold text-slate-700">${s.label}${s.cue ? ` <span class="font-normal text-slate-400">(${s.cue})</span>` : ''}</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-slot="${s.id}" class="slot-play text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2 py-1 rounded-lg">
+                    ${s.hasAudio ? 'Play' : 'TTS'}
+                  </button>
+                  <button type="button" data-slot="${s.id}" data-label="${s.label}" class="slot-rec text-[11px] font-bold ${
+                    s.isRecording ? 'bg-rose-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-200'
+                  } px-2 py-1 rounded-lg">
+                    ${s.isRecording ? 'Stop' : 'Rec'}
+                  </button>
+                  <label class="text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer">
+                    <span>Up</span>
+                    <input type="file" accept="audio/*" data-slot="${s.id}" data-label="${s.label}" class="slot-upload hidden" />
+                  </label>
+                  ${s.hasAudio ? `<button type="button" data-slot="${s.id}" class="slot-clear text-[11px] font-semibold text-rose-600 hover:underline px-1">×</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        card.querySelector('.phono-enable').addEventListener('change', (e) => {
+          phono.enabled = e.target.checked;
+          savePhonograms();
+        });
+        card.querySelectorAll('.slot-play').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotId = btn.dataset.slot;
+            const url = await getAudioUrl(getSlotAudioKey(phono, slotId));
+            if (url) {
+              const audio = new Audio(url);
+              audio.play().catch(() => speakText(phono.glyph, 0.85));
+            } else {
+              speakText(phono.glyph, 0.85);
+            }
+          });
+        });
+        card.querySelectorAll('.slot-rec').forEach((btn) => {
+          btn.addEventListener('click', () => toggleRecordPhonogram(phono, btn.dataset.slot, btn.dataset.label));
+        });
+        card.querySelectorAll('.slot-upload').forEach((inp) => {
+          inp.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const slotId = inp.dataset.slot;
+            const key = getSlotAudioKey(phono, slotId);
+            await saveAudioBlob(key, file);
+            showToast(`Uploaded distinct "${inp.dataset.label}" audio for "${phono.glyph}".`, 'success');
+            await renderPhonogramGrid();
+            window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+          });
+        });
+        card.querySelectorAll('.slot-clear').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotId = btn.dataset.slot;
+            const key = getSlotAudioKey(phono, slotId);
+            await deleteAudioBlob(key);
+            showToast(`Cleared "${slotId}" audio for "${phono.glyph}".`, 'info');
+            await renderPhonogramGrid();
+            window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+          });
+        });
+        card.querySelectorAll('.slot-clear').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const key = getSlotAudioKey(phono, btn.dataset.slot);
+            await deleteAudioBlob(key);
+            showToast(`Cleared ${btn.dataset.slot} audio for "${phono.glyph}".`, 'info');
+            await renderPhonogramGrid();
+            window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+          });
+        });
+        grid.appendChild(card);
+      }
+    }
+
+    function exportPhonogramsJSON() {
+      (async () => {
+        const audioSlots = {};
+        const storedEntries = await getAllAudioEntries();
+        for (const entry of storedEntries) {
+          if (entry && typeof entry.key === 'string' && entry.blob instanceof Blob) {
+            audioSlots[entry.key] = await blobToDataUrl(entry.blob);
+          }
+        }
+        for (const phono of state.phonograms) {
+          const slots = getPhonogramSlots(phono);
+          for (const slot of slots) {
+            const key = getSlotAudioKey(phono, slot.id);
+            if (audioSlots[key]) continue;
+            const blob = await getAudioBlob(key);
+            if (blob) {
+              audioSlots[key] = await blobToDataUrl(blob);
+            }
+          }
+        }
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          patterns: state.patterns,
+          phonograms: state.phonograms,
+          audioSlots,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'phonics-studio-75-phonograms-with-audio.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported phonograms JSON with ${Object.keys(audioSlots).length} audio slots.`, 'success');
+      })();
+    }
+
+    // ------------------- Tab 6: 5 Interactive Movement Subgames -------------------
+    function awardMovementPoints(pts = 5, msg = '') {
+      state.movement.score += pts;
+      state.movement.streak += 1;
+      document.getElementById('movement-total-score').textContent = state.movement.score;
+      document.getElementById('movement-total-streak').textContent = state.movement.streak;
+      if (msg) showToast(msg, 'success');
+    }
+
+    function resetMovementStreak() {
+      state.movement.streak = 0;
+      document.getElementById('movement-total-streak').textContent = '0';
+    }
+
+    function getMovementPhonogramPool() {
+      const enabled = state.phonograms.filter((p) => p.enabled);
+      const base = enabled.length >= 4 ? enabled : state.phonograms;
+      const filtered = base.filter((p) => {
+        if (p.id === 'c' && !state.patterns.soft_c) return true;
+        if (p.id === 'g' && !state.patterns.soft_g) return true;
+        if (['sh', 'ch', 'th', 'wh', 'ph', 'ck'].includes(p.id) && !state.patterns.digraphs) return false;
+        if (['ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'oo', 'igh'].includes(p.id) && !state.patterns.vowel_teams) return false;
+        return true;
+      });
+      return filtered.length >= 4 ? filtered : base;
+    }
+
+    function stopFreezeTimer() {
+      if (state.movement.freeze.timer) {
+        clearInterval(state.movement.freeze.timer);
+        state.movement.freeze.timer = null;
+      }
+    }
+
+    function updateMovementNavUI() {
+      document.querySelectorAll('.movement-game-btn').forEach((btn) => {
+        const active = btn.dataset.subgame === state.movement.subgame;
+        btn.className = active
+          ? 'movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'movement-game-btn tactile-btn rounded-2xl p-3.5 text-left border-2 transition bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300';
+        const sub = btn.querySelector('div:first-child');
+        const desc = btn.querySelector('div:last-child');
+        if (sub) sub.className = active ? 'text-[11px] font-bold uppercase tracking-wider opacity-80' : 'text-[11px] font-bold uppercase tracking-wider text-indigo-600';
+        if (desc) desc.className = active ? 'text-xs opacity-90 mt-0.5' : 'text-xs text-slate-500 mt-0.5';
+      });
+    }
+
+    function nextPromptForCurrentSubgame() {
+      const g = state.movement.subgame;
+      if (g === 'phoneme-hop') {
+        const hop = state.movement.hop;
+        hop.moveIdx = (hop.moveIdx + 1 + Math.floor(Math.random() * (PHONEME_HOP_MOVES.length - 1))) % PHONEME_HOP_MOVES.length;
+        hop.wordIdx = (hop.wordIdx + 1) % PHONEME_HOP_WORDS.length;
+        hop.step = 0;
+        hop.blended = false;
+      } else if (g === 'freeze-dance') {
+        stopFreezeTimer();
+        const pool = getMovementPhonogramPool();
+        const fr = state.movement.freeze;
+        fr.moveIdx = (fr.moveIdx + 1) % FREEZE_DANCE_MOVES.length;
+        fr.targetId = pool[Math.floor(Math.random() * pool.length)].id;
+        fr.remaining = fr.seconds;
+        fr.frozen = false;
+        fr.revealed = false;
+      } else if (g === 'syllable-jumps') {
+        const sy = state.movement.syllable;
+        sy.idx = (sy.idx + 1) % SYLLABLE_JUMP_PROMPTS.length;
+        sy.completedSteps = [];
+      } else if (g === 'sky-writing') {
+        const pool = getMovementPhonogramPool();
+        const sk = state.movement.sky;
+        sk.moveIdx = (sk.moveIdx + 1) % SKY_WRITING_MOVES.length;
+        sk.phonoId = pool[Math.floor(Math.random() * pool.length)].id;
+        sk.traced = false;
+      } else if (g === 'crab-walk') {
+        const pool = getMovementPhonogramPool();
+        const cr = state.movement.crab;
+        cr.moveIdx = (cr.moveIdx + 1) % CRAB_WALK_MOVES.length;
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        cr.choices = shuffled.slice(0, cr.choiceCount);
+        const target = cr.choices[Math.floor(Math.random() * cr.choices.length)];
+        cr.targetId = target.id;
+        cr.matched = false;
+        cr.wrongIds = [];
+      }
+      renderMovementStage();
+    }
+
+    function renderMovementStage() {
+      updateMovementNavUI();
+      const stage = document.getElementById('movement-stage');
+      const g = state.movement.subgame;
+
+      if (g === 'phoneme-hop') {
+        const hop = state.movement.hop;
+        const move = PHONEME_HOP_MOVES[hop.moveIdx];
+        const wordObj = PHONEME_HOP_WORDS[hop.wordIdx];
+        const activePhoneme = wordObj.phonemes[hop.step] || wordObj.phonemes[0];
+        const isTaught = state.patterns[wordObj.pattern] !== false;
+
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">Phoneme Hop</span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                ${move.action} and say each sound: <span class="text-indigo-600">${wordObj.phonemes.map((p) => `/${p}/`).join(' ')}</span>
+              </h3>
+              <p class="text-sm text-slate-600 mt-1">
+                ${move.verb} for <strong>"${wordObj.word}"</strong>
+                ${!isTaught ? '<span class="ml-2 text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Untaught Pattern Toggle</span>' : ''}
+              </p>
+            </div>
+            <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
+              New Prompt
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-${wordObj.phonemes.length} gap-3">
+            ${wordObj.phonemes.map((ph, i) => {
+              const done = i < hop.step;
+              const current = i === hop.step && !hop.blended;
+              return `
+                <button type="button" data-hop-idx="${i}" class="hop-tile tactile-btn rounded-2xl border-4 p-5 text-center transition ${
+                  current
+                    ? 'bg-amber-100 border-amber-500 scale-[1.02] shadow-md'
+                    : done
+                    ? 'bg-emerald-50 border-emerald-400'
+                    : 'bg-white border-slate-200'
+                }">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Step ${i + 1} • ${move.action}</div>
+                  <div class="text-4xl font-extrabold text-slate-900 mt-1">/${ph}/</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
+            <div class="text-sm font-semibold text-slate-700">
+              ${hop.blended ? `Blended! <strong>${wordObj.word}</strong>` : `Current cue: <strong>${move.action}</strong> → <strong>/${activePhoneme}/</strong>`}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-hop-play" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl">Play Sound</button>
+              <button id="btn-hop-next-sound" type="button" class="tactile-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl">Next Sound</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-subgame-new-prompt').addEventListener('click', nextPromptForCurrentSubgame);
+        stage.querySelectorAll('.hop-tile').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const idx = Number(btn.dataset.hopIdx);
+            hop.step = idx;
+            const phono = state.phonograms.find((p) => p.glyph === wordObj.phonemes[idx]) || { id: wordObj.phonemes[idx], glyph: wordObj.phonemes[idx] };
+            await playPhonogramSound(phono);
+            renderMovementStage();
+          });
+        });
+        document.getElementById('btn-hop-play').addEventListener('click', async () => {
+          if (hop.blended) {
+            speakText(wordObj.word, 0.9);
+            return;
+          }
+          const phono = state.phonograms.find((p) => p.glyph === activePhoneme) || { id: activePhoneme, glyph: activePhoneme };
+          await playPhonogramSound(phono);
+        });
+        document.getElementById('btn-hop-next-sound').addEventListener('click', async () => {
+          if (hop.step < wordObj.phonemes.length - 1) {
+            const phono = state.phonograms.find((p) => p.glyph === activePhoneme) || { id: activePhoneme, glyph: activePhoneme };
+            await playPhonogramSound(phono);
+            hop.step += 1;
+            renderMovementStage();
+          } else if (!hop.blended) {
+            hop.blended = true;
+            speakText(wordObj.word, 0.9);
+            awardMovementPoints(5, `Blended "${wordObj.word}"!`);
+            renderMovementStage();
+          } else {
+            nextPromptForCurrentSubgame();
+          }
+        });
+        return;
+      }
+
+      if (g === 'freeze-dance') {
+        const fr = state.movement.freeze;
+        const move = FREEZE_DANCE_MOVES[fr.moveIdx];
+        const target = state.phonograms.find((p) => p.id === fr.targetId) || state.phonograms[0];
+
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800">Sound Freeze Dance</span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                ${move} — FREEZE when you hear ${fr.revealed ? `<span class="text-fuchsia-600">/${target.glyph}/</span>` : 'the target sound'}!
+              </h3>
+              <p class="text-sm text-slate-600 mt-1">Uses your custom recorded/uploaded IndexedDB audio when available.</p>
+            </div>
+            <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
+              New Prompt
+            </button>
+          </div>
+
+          <div class="rounded-3xl p-6 sm:p-8 text-center border-4 transition ${
+            fr.frozen ? 'bg-sky-900 text-white border-sky-400' : 'bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white border-transparent'
+          }">
+            <div class="text-xs font-extrabold uppercase tracking-widest opacity-80">
+              ${fr.frozen ? 'STATUE MODE — FROZEN!' : 'DANCE BEAT ACTIVE'}
+            </div>
+            <div id="freeze-countdown" class="text-6xl sm:text-7xl font-extrabold tabular-nums mt-2">${fr.remaining}s</div>
+            <div class="text-lg font-bold mt-2">
+              ${fr.revealed ? `Phonogram Card: <span class="px-3 py-1 rounded-xl bg-white text-slate-950 font-extrabold">${target.glyph}</span>` : 'Listen closely for the phonogram cue...'}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-freeze-play" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3 rounded-xl">Play Target Sound</button>
+            <button id="btn-freeze-now" type="button" class="tactile-btn bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-sm">Freeze Now!</button>
+            <button id="btn-freeze-reveal" type="button" class="tactile-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl">Reveal Card</button>
+          </div>
+        `;
+
+        document.getElementById('btn-subgame-new-prompt').addEventListener('click', nextPromptForCurrentSubgame);
+        document.getElementById('btn-freeze-play').addEventListener('click', () => playPhonogramSound(target));
+        document.getElementById('btn-freeze-reveal').addEventListener('click', () => {
+          fr.revealed = true;
+          playPhonogramSound(target);
+          renderMovementStage();
+        });
+        document.getElementById('btn-freeze-now').addEventListener('click', async () => {
+          stopFreezeTimer();
+          fr.frozen = true;
+          fr.revealed = true;
+          await playPhonogramSound(target);
+          awardMovementPoints(5, `Frozen on /${target.glyph}/!`);
+          renderMovementStage();
+        });
+
+        if (!fr.frozen && !fr.timer) {
+          fr.timer = setInterval(async () => {
+            fr.remaining -= 1;
+            const el = document.getElementById('freeze-countdown');
+            if (el) el.textContent = `${Math.max(0, fr.remaining)}s`;
+            if (fr.remaining <= 0) {
+              stopFreezeTimer();
+              fr.frozen = true;
+              fr.revealed = true;
+              await playPhonogramSound(target);
+              renderMovementStage();
+            }
+          }, 1000);
+        }
+        return;
+      }
+
+      if (g === 'syllable-jumps') {
+        const sy = state.movement.syllable;
+        const item = SYLLABLE_JUMP_PROMPTS[sy.idx];
+        const isOnsetRime = item.mode === 'onset-rime';
+
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                Syllable &amp; Blend Jumps ${isOnsetRime ? '• Onset + Rime' : '• Syllables'}
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                ${item.move} for ${isOnsetRime ? `onset + rime: <span class="text-emerald-700">/${item.parts[0]}/ + /${item.parts[1]}/ → ${item.word}</span>` : `each syllable: <span class="text-emerald-700">${item.parts.join('-')}</span>`}
+              </h3>
+              <p class="text-sm text-slate-600 mt-1">Tap each jump pad as your learner completes the movement, then blend the whole word.</p>
+            </div>
+            <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
+              New Prompt
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-${item.parts.length} gap-3">
+            ${item.parts.map((part, i) => {
+              const done = sy.completedSteps.includes(i);
+              return `
+                <button type="button" data-syl-idx="${i}" class="syl-pad tactile-btn rounded-2xl border-4 p-6 text-center transition ${
+                  done ? 'bg-emerald-500 text-white border-emerald-600 shadow-md' : 'bg-white text-slate-900 border-slate-200 hover:border-emerald-400'
+                }">
+                  <div class="text-xs font-bold uppercase tracking-wider ${done ? 'text-emerald-100' : 'text-slate-400'}">${item.move} ${i + 1}</div>
+                  <div class="text-3xl sm:text-4xl font-extrabold mt-1">${part}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
+            <div class="text-sm font-semibold text-slate-700">
+              Completed: <strong>${sy.completedSteps.length} / ${item.parts.length}</strong> • Whole word: <strong>${item.word}</strong>
+            </div>
+            <button id="btn-syl-blend" type="button" class="tactile-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-5 py-2.5 rounded-xl">
+              Blend "${item.word}"
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btn-subgame-new-prompt').addEventListener('click', nextPromptForCurrentSubgame);
+        stage.querySelectorAll('.syl-pad').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.sylIdx);
+            if (!sy.completedSteps.includes(idx)) {
+              sy.completedSteps.push(idx);
+              speakText(item.parts[idx], 0.9);
+              if (sy.completedSteps.length === item.parts.length) {
+                awardMovementPoints(5, `All jumps done for "${item.word}"!`);
+              }
+            }
+            renderMovementStage();
+          });
+        });
+        document.getElementById('btn-syl-blend').addEventListener('click', () => speakText(item.word, 0.9));
+        return;
+      }
+
+      if (g === 'sky-writing') {
+        const sk = state.movement.sky;
+        const move = SKY_WRITING_MOVES[sk.moveIdx];
+        const phono = state.phonograms.find((p) => p.id === sk.phonoId) || state.phonograms[0];
+
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-800">Sky Writing Phonograms</span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                ${move.title}: <span class="text-sky-600">"${phono.glyph}"</span>
+              </h3>
+              <p class="text-sm text-slate-600 mt-1">${move.cue} (${phono.hint || phono.category})</p>
+            </div>
+            <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
+              New Prompt
+            </button>
+          </div>
+
+          <div class="rounded-3xl bg-slate-950 text-white p-8 sm:p-10 flex flex-col items-center justify-center border-4 border-sky-400/60">
+            <div class="text-xs font-bold uppercase tracking-widest text-sky-300">Air-Trace Target</div>
+            <div class="text-7xl sm:text-8xl font-extrabold tracking-wide mt-2">${phono.glyph}</div>
+            <div class="text-sm text-slate-300 mt-3">${sk.traced ? 'Traced & checked!' : 'Trace in the air, then tap Done Tracing.'}</div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-sky-play" type="button" class="tactile-btn bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl">Hear Phonogram</button>
+            <button id="btn-sky-done" type="button" class="tactile-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl">Done Tracing</button>
+          </div>
+        `;
+
+        document.getElementById('btn-subgame-new-prompt').addEventListener('click', nextPromptForCurrentSubgame);
+        document.getElementById('btn-sky-play').addEventListener('click', () => playPhonogramSound(phono));
+        document.getElementById('btn-sky-done').addEventListener('click', async () => {
+          await playPhonogramSound(phono);
+          if (!sk.traced) {
+            sk.traced = true;
+            awardMovementPoints(5, `Great sky writing for "${phono.glyph}"!`);
+          }
+          renderMovementStage();
+        });
+        return;
+      }
+
+      if (g === 'crab-walk') {
+        const cr = state.movement.crab;
+        if (!cr.choices || cr.choices.length === 0) {
+          const pool = getMovementPhonogramPool();
+          cr.choices = [...pool].sort(() => Math.random() - 0.5).slice(0, cr.choiceCount);
+          cr.targetId = cr.choices[0].id;
+        }
+        const move = CRAB_WALK_MOVES[cr.moveIdx];
+        const target = state.phonograms.find((p) => p.id === cr.targetId) || cr.choices[0];
+
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900">Crab Walk Match</span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">${move}</h3>
+              <p class="text-sm text-slate-600 mt-1">Listen to the phonogram cue, crab-walk across the lanes, and tap the matching card.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-crab-play" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-3 rounded-xl">Replay Sound</button>
+              <button id="btn-subgame-new-prompt" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-sm">
+                New Prompt
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-${cr.choices.length} gap-3">
+            ${cr.choices.map((phono, idx) => {
+              const isTarget = phono.id === target.id;
+              const isWrong = cr.wrongIds.includes(phono.id);
+              let style = 'bg-white border-slate-800 text-slate-900 hover:border-amber-500';
+              if (cr.matched && isTarget) style = 'bg-emerald-500 border-emerald-700 text-white shadow-md';
+              else if (isWrong) style = 'bg-rose-100 border-rose-400 text-rose-900';
+              return `
+                <button type="button" data-crab-id="${phono.id}" class="crab-card tactile-btn rounded-2xl border-4 p-6 text-center transition ${style}">
+                  <div class="text-xs font-bold uppercase tracking-wider opacity-70">Lane ${idx + 1}</div>
+                  <div class="text-4xl sm:text-5xl font-extrabold mt-1">${phono.glyph}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        document.getElementById('btn-subgame-new-prompt').addEventListener('click', nextPromptForCurrentSubgame);
+        document.getElementById('btn-crab-play').addEventListener('click', () => playPhonogramSound(target));
+        stage.querySelectorAll('.crab-card').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.crabId;
+            if (id === target.id) {
+              if (!cr.matched) {
+                cr.matched = true;
+                awardMovementPoints(10, `Crab-walk match: "${target.glyph}"!`);
+              }
+              await playPhonogramSound(target);
+              renderMovementStage();
+            } else {
+              if (!cr.wrongIds.includes(id)) cr.wrongIds.push(id);
+              resetMovementStreak();
+              showToast('Not that lane — crab-walk back and listen again!', 'error');
+              await playPhonogramSound(target);
+              renderMovementStage();
+            }
+          });
+        });
+      }
+    }
+
+    // ------------------- Tab 7: Phonemic Awareness Lab -------------------
+    function updateAwarenessNavUI() {
+      document.querySelectorAll('.awareness-skill-btn').forEach((btn) => {
+        const active = btn.dataset.skill === state.awareness.skill;
+        btn.className = active
+          ? 'awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white'
+          : 'awareness-skill-btn tactile-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+    }
+
+    function getScopedAwarenessItems(skill) {
+      const base = AWARENESS_BANK[skill] || AWARENESS_BANK.rhyming;
+      const enabledGlyphs = new Set(state.phonograms.filter((p) => p.enabled).map((p) => p.glyph.toLowerCase()));
+      const scoped = base.filter((item) => {
+        const spoken = (item.spoken || '').toLowerCase();
+        if (!state.patterns.digraphs && /(sh|ch|th|wh|ck)/.test(spoken)) return false;
+        if (!state.patterns.blends && /^(st|fl|tr|cr|bl|gr)/.test(spoken)) return false;
+        if (!state.patterns.soft_g && /giant|gem/.test(spoken)) return false;
+        if (!state.patterns.vowel_teams && /rain|tree/.test(spoken)) return false;
+        if (skill === 'isolation' && item.answer) {
+          const glyph = item.answer.replace(/\//g, '').toLowerCase();
+          if (enabledGlyphs.size > 0 && !enabledGlyphs.has(glyph)) return false;
+        }
+        return true;
+      });
+      return scoped.length > 0 ? scoped : base;
+    }
+
+    function nextAwarenessPrompt() {
+      const list = getScopedAwarenessItems(state.awareness.skill);
+      state.awareness.index = (state.awareness.index + 1) % list.length;
+      state.awareness.picked = null;
+      state.awareness.revealPrint = false;
+      renderAwarenessStage();
+    }
+
+    function renderAwarenessStage() {
+      updateAwarenessNavUI();
+      const aw = state.awareness;
+      const list = getScopedAwarenessItems(aw.skill);
+      const item = list[aw.index % list.length];
+      const stage = document.getElementById('awareness-stage');
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+              ${aw.skill}
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">${item.cue}</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Oral-first check: tap <strong>Say Cue</strong> so your learner listens before choosing.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-awareness-speak" type="button" class="tactile-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl">
+              Say Cue
+            </button>
+            <button id="btn-awareness-next" type="button" class="tactile-btn bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-4 py-2.5 rounded-xl">
+              New Prompt
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${item.choices.map((choice) => {
+            const isPicked = aw.picked === choice;
+            const isCorrect = choice === item.answer;
+            let style = 'bg-white border-slate-300 text-slate-900 hover:border-indigo-500';
+            if (aw.picked) {
+              if (isCorrect) style = 'bg-emerald-500 border-emerald-700 text-white shadow-md';
+              else if (isPicked) style = 'bg-rose-100 border-rose-400 text-rose-900';
+              else style = 'bg-white/70 border-slate-200 text-slate-500';
+            }
+            return `
+              <button type="button" data-choice="${choice}" class="awareness-choice tactile-btn rounded-2xl border-4 p-6 text-center text-2xl sm:text-3xl font-extrabold transition ${style}">
+                ${choice}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 text-sm">
+          <div id="awareness-feedback" class="font-semibold text-slate-700">
+            ${aw.picked ? item.note : 'Tap an answer choice above to check.'}
+          </div>
+          <button id="btn-awareness-toggle-note" type="button" class="text-xs font-bold text-indigo-600 hover:underline">
+            ${aw.revealPrint ? 'Hide Tutor Note' : 'Show Tutor Note'}
+          </button>
+        </div>
+        <div id="awareness-tutor-note" class="${aw.revealPrint ? '' : 'hidden'} text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+          <strong>Tutor tip:</strong> ${item.note}
+        </div>
+      `;
+
+      document.getElementById('btn-awareness-speak').addEventListener('click', () => speakText(item.spoken, 0.85));
+      document.getElementById('btn-awareness-next').addEventListener('click', nextAwarenessPrompt);
+      document.getElementById('btn-awareness-toggle-note').addEventListener('click', () => {
+        aw.revealPrint = !aw.revealPrint;
+        renderAwarenessStage();
+      });
+
+      stage.querySelectorAll('.awareness-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const choice = btn.dataset.choice;
+          if (aw.picked) return;
+          aw.picked = choice;
+          if (choice === item.answer) {
+            aw.score += 10;
+            aw.streak += 1;
+            document.getElementById('awareness-score').textContent = aw.score;
+            document.getElementById('awareness-streak').textContent = aw.streak;
+            showToast(`Great ear! "${choice}" is correct.`, 'success');
+          } else {
+            aw.streak = 0;
+            document.getElementById('awareness-streak').textContent = '0';
+            showToast(`Not quite — answer is "${item.answer}".`, 'error');
+          }
+          renderAwarenessStage();
+        });
+      });
+    }
+
+    // ------------------- Event Wiring & Boot -------------------
+    function init() {
+      PHONEME_HOP_WORDS = buildPhonemeHopWords();
+      syncElkoninTypesFromPatterns();
+      applyPrefsToUI();
+      renderScopeSequenceSelect();
+      renderPatternToggles();
+      renderElkoninActiveFiltersBadge();
+      state.elkoninWord = buildStrictElkoninCvcWord();
+      document.getElementById('elkonin-word-input').value = state.elkoninWord;
+      renderElkoninChips();
+      renderElkoninBoxes();
+      renderStudioCategoryPills();
+      renderPhonogramGrid();
+      renderMovementStage();
+      renderAwarenessStage();
+      renderProjectorStage();
+
+      // Projector Games wiring
+      document.querySelectorAll('.proj-game-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.projector.game = btn.dataset.proj;
+          refreshProjectorPrompt(false);
+        });
+      });
+      document.getElementById('btn-projector-refresh')?.addEventListener('click', () => {
+        refreshProjectorPrompt(false);
+      });
+      document.getElementById('projector-vowel-slot')?.addEventListener('change', (e) => {
+        state.projector.vowelSlot = e.target.value;
+        if (state.projector.game === 'sound-cue') refreshProjectorPrompt(false);
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Phonemic awareness skill buttons
+      document.querySelectorAll('.awareness-skill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.awareness.skill = btn.dataset.skill;
+          state.awareness.index = 0;
+          state.awareness.picked = null;
+          state.awareness.revealPrint = false;
+          renderAwarenessStage();
+        });
+      });
+
+      // Movement subgame selector buttons
+      document.querySelectorAll('.movement-game-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopFreezeTimer();
+          state.movement.subgame = btn.dataset.subgame;
+          if (state.movement.subgame === 'freeze-dance') {
+            const pool = getMovementPhonogramPool();
+            state.movement.freeze.targetId = pool[Math.floor(Math.random() * pool.length)].id;
+            state.movement.freeze.remaining = state.movement.freeze.seconds;
+            state.movement.freeze.frozen = false;
+            state.movement.freeze.revealed = false;
+          } else if (state.movement.subgame === 'crab-walk') {
+            const pool = getMovementPhonogramPool();
+            const cr = state.movement.crab;
+            cr.choices = [...pool].sort(() => Math.random() - 0.5).slice(0, cr.choiceCount);
+            cr.targetId = cr.choices[Math.floor(Math.random() * cr.choices.length)].id;
+            cr.matched = false;
+            cr.wrongIds = [];
+          }
+          renderMovementStage();
+        });
+      });
+
+      // Falling game
+      document.getElementById('btn-falling-start').addEventListener('click', startFallingGame);
+      document.getElementById('btn-falling-stop').addEventListener('click', () => stopFallingGame(true));
+      document.getElementById('btn-falling-replay').addEventListener('click', () => {
+        if (state.falling.target) playPhonogramSound(state.falling.target, state.falling.targetSlot || state.fallingVowelSlot, true);
+      });
+      const fallingSlotSel = document.getElementById('falling-vowel-slot');
+      if (fallingSlotSel) {
+        fallingSlotSel.addEventListener('change', (e) => {
+          state.fallingVowelSlot = e.target.value;
+        });
+      }
+      const elkoninSlotSel = document.getElementById('elkonin-vowel-slot');
+      if (elkoninSlotSel) {
+        elkoninSlotSel.addEventListener('change', (e) => {
+          state.elkoninVowelSlot = e.target.value;
+        });
+      }
+      document.getElementById('btn-elkonin-load').addEventListener('click', () => {
+        const val = document.getElementById('elkonin-word-input').value.trim();
+        if (val) {
+          state.elkoninWord = val;
+          renderElkoninBoxes();
+        }
+      });
+      document.getElementById('btn-elkonin-preset').addEventListener('click', () => {
+        const pick = generateNewElkoninWord();
+        state.elkoninWord = pick;
+        document.getElementById('elkonin-word-input').value = pick;
+        renderElkoninBoxes();
+      });
+      document.getElementById('btn-elkonin-segment').addEventListener('click', segmentElkoninSequence);
+      document.getElementById('btn-elkonin-blend').addEventListener('click', () => {
+        renderElkoninBoxes(-1, true);
+        speakText(state.elkoninWord, 0.9);
+      });
+      document.getElementById('elkonin-reveal-letters').addEventListener('change', () => renderElkoninBoxes());
+
+      // Toggle between Sense Only and Sense + Nonsense CVC/word pools
+      const senseToggleBtn = document.getElementById('btn-elkonin-sense-mode');
+      const syncSenseToggleUI = () => {
+        if (!senseToggleBtn) return;
+        const senseOnly = !!state.elkoninSenseOnly;
+        senseToggleBtn.setAttribute('aria-checked', String(senseOnly));
+        const label = document.getElementById('elkonin-sense-mode-label');
+        const track = document.getElementById('elkonin-sense-mode-track');
+        const thumb = document.getElementById('elkonin-sense-mode-thumb');
+        if (label) label.textContent = senseOnly ? 'Sense Only' : 'Sense + Nonsense';
+        senseToggleBtn.className = senseOnly
+          ? 'tactile-btn inline-flex items-center gap-2 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white border border-emerald-700 shadow-sm'
+          : 'tactile-btn inline-flex items-center gap-2 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 border border-amber-600 shadow-sm';
+        if (track) track.className = senseOnly
+          ? 'relative inline-flex h-4 w-8 items-center rounded-full bg-emerald-950/40 transition-colors'
+          : 'relative inline-flex h-4 w-8 items-center rounded-full bg-slate-900/25 transition-colors';
+        if (thumb) thumb.className = senseOnly
+          ? 'inline-block h-3 w-3 translate-x-4 rounded-full bg-white shadow transition-transform'
+          : 'inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow transition-transform';
+      };
+      syncSenseToggleUI();
+      senseToggleBtn?.addEventListener('click', () => {
+        state.elkoninSenseOnly = !state.elkoninSenseOnly;
+        syncSenseToggleUI();
+        renderElkoninChips();
+        const nextWord = generateNewElkoninWord();
+        state.elkoninWord = nextWord;
+        const input = document.getElementById('elkonin-word-input');
+        if (input) input.value = nextWord;
+        renderElkoninBoxes();
+        showToast(
+          state.elkoninSenseOnly ? 'Pool set to Sense Only.' : 'Pool set to Sense + Nonsense.',
+          'info'
+        );
+      });
+
+      document.querySelectorAll('.elkonin-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.elkoninWord = chip.dataset.word;
+          document.getElementById('elkonin-word-input').value = chip.dataset.word;
+          renderElkoninBoxes();
+        });
+      });
+
+      // Studio import & enable all
+      document.getElementById('btn-export-json-top')?.addEventListener('click', exportPhonogramsJSON);
+      document.getElementById('btn-export-json-studio')?.addEventListener('click', exportPhonogramsJSON);
+      document.getElementById('input-import-json').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const list = Array.isArray(data) ? data : data.phonograms;
+          if (!Array.isArray(list) || list.length === 0) throw new Error('Invalid format');
+          state.phonograms = list.map((item, idx) => ({
+            id: item.id || item.glyph || `p_${idx}`,
+            glyph: item.glyph || item.id || '',
+            category: item.category || 'multi-letter',
+            hint: item.hint || '',
+            enabled: item.enabled !== false,
+            audioKey: item.audioKey || item.id || item.glyph || `p_${idx}`,
+          }));
+          if (data.patterns && typeof data.patterns === 'object') {
+            state.patterns = { ...state.patterns, ...data.patterns };
+            savePatterns();
+            renderPatternToggles();
+          }
+          let restoredCount = 0;
+          if (data.audioSlots && typeof data.audioSlots === 'object') {
+            for (const [key, dataUrl] of Object.entries(data.audioSlots)) {
+              if (typeof dataUrl === 'string' && dataUrl.startsWith('data:')) {
+                const audioBlob = await dataUrlToBlob(dataUrl);
+                await saveAudioBlob(key, audioBlob);
+                restoredCount += 1;
+              }
+            }
+          }
+          savePhonograms();
+          renderStudioCategoryPills();
+          renderPhonogramGrid();
+          showToast(
+            `Imported ${state.phonograms.length} phonograms${restoredCount ? ` and ${restoredCount} audio slots` : ' (no audio slots in file)'}.`,
+            'success'
+          );
+        } catch (err) {
+          showToast('Could not parse JSON file.', 'error');
+        }
+        e.target.value = '';
+      });
+      document.getElementById('btn-enable-all-phonograms').addEventListener('click', () => {
+        state.phonograms.forEach((p) => { p.enabled = true; });
+        savePhonograms();
+        renderPhonogramGrid();
+        showToast('Enabled all phonograms.', 'success');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
